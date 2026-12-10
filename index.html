@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ferramenta gratuita para analisar Curva ABC, estoque, resultados e planejar Ads em marketplaces.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#fafafa">
+  <meta property="og:title" content="Análise e Gestão de Marketplaces">
+  <meta property="og:description" content="Analise vendas, compare lojas e períodos e gere relatórios de resultados.">
+  <meta property="og:type" content="website">
+  <title>Análise e Gestão de Marketplaces</title>
+  <script src="js/ui/theme.js?v=5"></script>
+  <link rel="stylesheet" href="css/ds-tokens.css">
+  <link rel="stylesheet" href="css/ds-base.css?v=2">
+  <link rel="stylesheet" href="css/ds-shell.css">
+  <link rel="stylesheet" href="css/ds-components.css">
+  <link rel="stylesheet" href="css/ds-views.css?v=9">
+</head>
+<body>
+  <div id="databaseBoot" class="database-boot" role="status">Abrindo banco local e conferindo os dados antigos… aguarde.</div>
+  <div id="databaseStatus" class="database-status" role="alert" hidden></div>
+  <a class="skip-link" href="#workspaceMain">Ir para a ferramenta</a>
+  <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Espaço de trabalho">
+    <div class="sidebar-top">
+      <div class="sidebar-brand-row">
+        <header class="sidebar-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m2 8 5-3 5 3v6l-5 3-5-3zm10 2 5-3 5 3v6l-5 3-5-3zM7 17v-6l5-3m5 11v-6l5-3"/></svg></span><div><strong>Marketplaces</strong><span id="currentTool">Painel</span></div></header>
+        <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" title="Alternar tema">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span class="theme-toggle-label">Claro</span>
+        </button>
+      </div>
+      <details id="clientPicker" class="client-picker"><summary><span class="client-avatar" id="clientAvatar">—</span><span><small>Cliente selecionado</small><strong id="clientPickerName">Selecionar cliente</strong></span><b aria-hidden="true">⌄</b></summary><div class="client-menu"><p>Clientes cadastrados</p><div id="clientOptions"></div><button type="button" id="clientManage" class="client-manage">Gerenciar clientes e lojas</button></div></details>
+    </div>
+  <nav class="workspace-nav" aria-label="Ferramentas disponíveis" tabindex="0">
+    <div class="steps">
+      <div class="nav-cluster"><span class="nav-caption">Visão geral</span><div class="nav-links"><button class="step" data-panel="overview" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></b><span>Painel<small>Resumo da sua operação</small></span></button></div></div>
+      <div class="nav-cluster"><span class="nav-caption">Organização</span><div class="nav-links"><button class="step" data-panel="analyst" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16m-12 4 2 2 5-4"/></svg></b><span>Analista<small>Rotina, tarefas e entregas</small></span></button></div></div>
+      <div class="nav-cluster"><span class="nav-caption">Análises</span><div class="nav-links"><button class="step" data-panel="abc" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16v-4m5 4V8m5 8V4"/></svg></b><span>Curva ABC<small>Priorize os produtos</small></span></button><button class="step" data-panel="stock" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></b><span>Estoque<small>Reposição e disponibilidade</small></span></button><button class="step" data-panel="reports" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg></b><span>Relatórios<small>Vendas, ROAS e TACOS</small></span></button><button class="step" data-panel="monthly" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4m8-4v4M3 10h18M8 15h3m3 0h2"/></svg></b><span>Relatório Mensal<small>Números para apresentação</small></span></button><button class="step" data-panel="ads" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-9m-5 0h5v5"/></svg></b><span>Planejador de Ads<small>Produtos e orçamento</small></span></button></div></div>
+      <div class="nav-cluster"><span class="nav-caption">Catálogo</span><div class="nav-links"><button class="step" data-panel="base" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg></b><span>Base da loja<small>Criar, importar e salvar</small></span></button><button class="step" data-panel="sheets" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10m5-10v10"/></svg></b><span>Planilhas<small>Bases, SKUs e alterações</small></span></button></div></div>
+      <div class="nav-cluster"><span class="nav-caption">Operação comercial</span><div class="nav-links"><button class="step" data-panel="calculator" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6m-6 5h1m4 0h1m-6 5h1m4 0h1"/></svg></b><span>Preços<small>Preços e margens</small></span></button><button class="step" data-panel="mass-pricing" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M16 17l2 2 4-4"/></svg></b><span>Precificação em massa<small>Mercado Livre · faixas 2026</small></span></button><button class="step" data-panel="flash" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7z"/></svg></b><span>Oferta Relâmpago<small>Shopee · seleção e exportação</small></span></button><button class="step" data-panel="operations" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M9 5V3h6v2M4 11h16m-9 4h2"/></svg></b><span>Rotinas<small>Custos, ofertas e conferência</small></span></button></div></div>
+      <div class="nav-cluster"><span class="nav-caption">Preferências</span><div class="nav-links"><button class="step" data-panel="settings" type="button"><b aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></b><span>Configurações<small>Clientes, backup e taxas</small></span></button></div></div>
+    </div>
+  </nav>
+    <details id="databaseControls" class="database-controls" hidden><summary>Banco local e espaço utilizado</summary><p id="databaseUsage">Verifique o uso de espaço.</p><button type="button" id="databaseRefresh" class="button button-secondary">Atualizar uso</button><button type="button" id="databaseRetry" class="button button-secondary">Salvar pendências</button><button type="button" id="databasePersist" class="button button-secondary">Solicitar retenção dos dados</button><button type="button" id="databaseEmergency" class="button button-secondary">Baixar backup de emergência</button><p>Dados locais deste navegador e desta origem. Apagar dados do site ou trocar de navegador pode remover o acesso. Exporte backups regularmente. Arquivos originais importados não são guardados; são salvos os dados necessários às análises.</p></details>
+  </aside>
+
+  <main class="container" id="workspaceMain" tabindex="-1">
+    <section class="account-panel card" aria-label="Perfis por cliente e conta">
+      <div class="form-grid"><label>Cliente do cadastro<select id="accountClientSelect"><option value="">Selecione um cliente</option></select></label><label>Loja a configurar / aplicar<select id="accountSelect"><option value="">Selecione uma loja para aplicar</option></select></label></div>
+      <p id="accountStatus" role="status"></p>
+      <details><summary>Gerenciar clientes e lojas</summary>
+        <p>Salva configurações da calculadora, limites da Curva ABC e estoque baixo por loja. Curvas salvas e rascunhos da calculadora podem ser retomados por loja. Relatórios e estoque devem ser reenviados.</p>
+        <div class="seller-delete-area"><button class="button button-secondary" id="accountClientDelete" type="button">Excluir seller inteiro</button><small>Remove o cliente selecionado, todas as suas lojas, análises e resultados salvos. A confirmação mostra o que será excluído.</small></div>
+        <div class="account-new-client"><label>Nome do novo cliente<input id="accountClient" maxlength="100" placeholder="Ex.: Asas de Anjo"></label><button class="button button-secondary" id="accountClientCreate" type="button">Cadastrar cliente</button></div>
+        <p id="accountClientInfo"></p><div class="form-grid"><label>Nome da loja<input id="accountName" maxlength="100" placeholder="Ex.: Loja principal, Loja 2"></label><label>Marketplace<select id="accountMarket"><option value="shopee">Shopee</option><option value="mercado-livre">Mercado Livre</option><option value="tiktok-shop">TikTok Shop</option><option value="amazon">Amazon</option><option value="magalu">Magalu</option><option value="other">Outro</option></select></label></div><p id="accountSupport" class="account-support"></p>
+        <p>Configure os valores nas ferramentas antes de salvar. Para novas contas, confira também os impostos e as taxas.</p>
+        <div class="result-actions"><button class="button button-primary" type="button" id="accountCreate">Adicionar loja ao cliente</button><button class="button button-secondary" type="button" id="accountUpdate" disabled>Atualizar loja</button><button class="button button-secondary" type="button" id="accountDelete" disabled>Excluir loja</button></div>
+      </details>
+    </section>
+
+    <section id="toolStoreBar" class="tool-store-bar" aria-label="Loja em uso" hidden><div><strong id="toolClientName"></strong><p id="toolStoreHelp"></p></div><label><span id="toolStoreLabel">Loja usada nesta ferramenta</span><select id="toolStoreSelect"></select></label></section>
+    <section class="panel tool-page" id="panel-analyst" aria-labelledby="analystTitle">
+      <header class="an-heading"><div><span class="an-eyebrow">OPERAÇÃO · TODAS AS CONTAS</span><h2 id="analystTitle">Analista</h2><p>Organize a rotina, acompanhe pendências e registre cada entrega.</p><small id="analystToday"></small></div><div class="an-toolbar"><button type="button" class="button button-secondary" data-action="config">Configurar</button><button type="button" class="button button-secondary" data-action="templates">Rotinas</button><button type="button" class="button button-primary" data-action="new-task">+ Nova tarefa</button></div></header>
+      <p class="an-scope-note">Visão de todas as contas do planejamento, independente do cliente selecionado no menu lateral.</p>
+      <nav class="an-tabs" aria-label="Visões do Analista">
+        <button type="button" data-view="overview" aria-pressed="false">Visão geral</button>
+        <button type="button" data-view="routine" aria-pressed="false">Minha rotina</button>
+        <button type="button" data-view="calendar" aria-pressed="false">Calendário</button>
+        <button type="button" data-view="kanban" aria-pressed="false">Kanban</button>
+        <button type="button" data-view="accounts" aria-pressed="false">Gestão de contas</button>
+        <button type="button" data-view="pending" aria-pressed="false">Pendências</button>
+        <button type="button" data-view="history" aria-pressed="false">Histórico</button>
+        <button type="button" data-view="feedback" aria-pressed="false">Feedback</button>
+      </nav>
+      <p id="analystMessage" role="status" aria-live="polite"></p>
+      <details id="analystFilterBlock" class="an-filter-block" open><summary>Filtros de tarefas</summary><div id="analystFilters" class="an-filters"></div><p class="an-note">Visão geral e Kanban usam o prazo selecionado. Minha rotina, calendário e pendências indicam seu próprio recorte; histórico usa a data do evento.</p></details>
+      <div id="analystContent"></div>
+    </section>
+    <section class="panel" id="panel-overview">
+      <header class="section-heading dashboard-heading">
+        <div class="overview-name"><h2 id="clientTitle">Visão geral</h2><p id="clientSubtitle">Acompanhe a operação por loja.</p><p id="clientUpdated" class="overview-saved"></p></div>
+        <button id="clientImport" class="button button-primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Importar dados</button>
+      </header>
+      <div class="client-controls">
+        <div class="client-filters">
+          <div class="scope-fields"><label>Loja<select id="clientStoreFilter"><option value="all">Todas as lojas</option></select></label><label>Período<select id="clientPeriod"><option value="">Nenhum resultado salvo</option></select></label></div>
+          <button type="button" id="clientPeriodAdjust" class="button button-secondary">Ajustar período salvo</button>
+        </div>
+      </div>
+      <p id="clientComparisonNote" class="client-note client-comparison-note" role="status" hidden></p>
+      <div id="clientMetrics" class="client-metrics reference-summary" aria-live="polite"></div>
+      <section class="dashboard-band" aria-labelledby="revenueSectionTitle">
+        <h3 class="reference-sr" id="revenueSectionTitle">Desempenho de vendas</h3>
+        <div class="revenue-grid">
+            <figure class="card dash-module client-trend-card" aria-labelledby="clientTrendTitle">
+              <div class="client-card-title"><h3 id="clientTrendTitle">Faturamento por período</h3><span class="metric-info" title="Valores de vendas dos relatórios salvos.">i</span></div>
+              <div class="revenue-headline"><strong id="clientTrendTotal">—</strong><span>no período selecionado</span></div>
+              <div id="clientTrend"></div>
+              <figcaption id="clientTrendHint" class="client-note"></figcaption>
+            </figure>
+            <section class="card dash-module client-chart-card">
+              <div class="client-card-title"><h3>Participação das lojas</h3></div>
+              <div class="ops-donut"><div id="clientPie"></div><div id="clientLegend"></div></div>
+              <p id="clientPieNote" class="client-note"></p>
+            </section>
+        </div>
+      </section>
+      <section class="dashboard-band store-band" aria-labelledby="storeResultHeading">
+        <div class="dashboard-band-title"><h3 id="storeResultHeading">Resultados por loja</h3><span id="clientStoreCount"></span></div>
+        <div class="card dash-module client-stores-card">
+          <div id="clientStoreResults"></div>
+        </div>
+        <p id="clientCoverage" class="client-coverage" role="status" hidden></p>
+      </section>
+      <section class="dashboard-band" aria-labelledby="activitySectionTitle">
+        <div class="dashboard-band-title"><h3 id="activitySectionTitle">Atividade de relatórios</h3></div>
+        <aside class="ops-side" aria-label="Calendário e atividade">
+          <section class="card dash-module ops-calendar" aria-labelledby="periodCalendarHeading">
+            <h3 id="periodCalendarHeading">Calendário de resultados</h3>
+            <div class="ops-month">
+              <strong id="periodCalendarMonth" aria-live="polite"></strong>
+              <div><button id="periodCalendarPrev" type="button" aria-label="Mês anterior">‹</button><button id="periodCalendarNext" type="button" aria-label="Próximo mês">›</button></div>
+            </div>
+            <div id="periodCalendarDays"></div>
+            <p class="client-note">O ponto marca o último dia coberto por um relatório salvo.</p>
+            <div id="periodCalendarMatches" aria-live="polite"></div>
+          </section>
+          <section class="card dash-module ops-recent" aria-labelledby="recentReportHeading">
+            <div class="client-card-title"><h3 id="recentReportHeading">Relatórios recentes</h3></div>
+            <div id="recentReports"></div>
+          </section>
+        </aside>
+      </section>
+      <p id="clientSaveNote" class="client-note"></p>
+      <div class="dashboard-band-title detail-heading"><h3>Detalhes da operação</h3></div>
+      <div class="sc-tabs dash-view-tabs" role="tablist" aria-label="Visão do dashboard"><button id="dashViewAnalyst" type="button" role="tab" data-dashboard-view="analyst" aria-controls="dashAnalyst">Analista</button><button id="dashViewGeneral" type="button" role="tab" data-dashboard-view="general" aria-controls="dashGeneral">Geral</button></div>
+      <section id="dashAnalyst" role="tabpanel" aria-labelledby="dashViewAnalyst" hidden>
+        <div class="dash-section-heading"><div><h3>Desempenho geral da conta</h3><p>Compare resultados e encontre os produtos que mais contribuíram para a mudança.</p></div><button id="anPrepare" class="button button-primary" type="button">Preparar comparativo</button></div>
+        <div id="anEmpty" class="dash-onboarding"><div><strong>Comece comparando dois períodos</strong><p>Em Relatórios, envie vendas do período atual e anterior, da mesma loja. Adicione Ads de cada período quando disponível, confirme os arquivos e gere o relatório. Os resultados aparecem aqui automaticamente.</p><p id="anEmptyReason"></p></div></div>
+        <div id="anOutput" hidden>
+          <section class="card dash-context"><div><small>CONTA E MARKETPLACE</small><strong id="anAccount"></strong><span id="anGenerated"></span></div><div><small>PERÍODO ATUAL</small><strong id="anCurrentPeriod"></strong><span id="anCurrentDays"></span></div><div><small>PERÍODO ANTERIOR</small><strong id="anPreviousPeriod"></strong><span id="anPreviousDays"></span></div></section>
+          <div class="dash-section-heading"><div><h3>Mudanças do período</h3><p>Diferenças em valor e percentual. TACOS mostra a diferença em pontos percentuais.</p></div></div>
+          <div id="anHighlights" class="dash-metrics"></div>
+          <div class="card an-reading"><h3>Leitura dos resultados</h3><ul id="anReading"></ul><p>São evidências para investigação. Variações simultâneas não comprovam uma relação de causa e efeito.</p></div>
+          <details class="an-metric-detail" open><summary>Comparar todos os indicadores</summary><div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Anterior</th><th>Atual</th><th>Diferença</th><th>Variação relativa</th></tr></thead><tbody id="anMetricBody"></tbody></table></div></details>
+          <section aria-labelledby="anProductTitle"><div class="dash-section-heading"><div><h3 id="anProductTitle">Produtos que explicam a variação</h3><p>Aumentos e reduções são calculados separadamente para mostrar os efeitos que se compensam.</p></div></div>
+          <div class="card an-method"><label class="sc-check"><input id="anAbsentZero" type="checkbox">Confirmo que os dois arquivos representam o catálogo completo e quero tratar produtos ausentes como venda zero.</label><p>Por padrão, produtos presentes em apenas um arquivo ficam sem variação calculada. “Começou / parou de vender” exige valor zero explícito ou a confirmação acima; não significa anúncio criado ou excluído.</p></div>
+          <p id="anProductAvailability" class="sc-schema"></p>
+          <div id="anProductOutput"><div class="an-drivers-grid"><section class="card an-drivers"><h4>Maiores reduções</h4><p id="anLossSummary"></p><ol id="anLosses"></ol></section><section class="card an-drivers"><h4>Maiores aumentos</h4><p id="anGainSummary"></p><ol id="anGains"></ol></section></div>
+          <div class="card an-reconcile"><h4>Conciliação da variação de faturamento</h4><div id="anReconcile" class="an-reconcile-grid"></div><p id="anReconcileNote"></p></div>
+          <div class="sc-toolbar"><label>Situação<select id="anFilter"><option value="all">Todos</option><option value="loss">Reduções</option><option value="gain">Aumentos</option><option value="started">Começou a vender</option><option value="stopped">Parou de vender</option><option value="unmatched">Sem correspondência</option></select></label><label class="sc-search">Buscar produto<input id="anSearch" type="search" placeholder="Nome, ID ou SKU"></label></div>
+          <div class="table-wrap an-product-table"><table><thead><tr><th>Produto / identificação</th><th>Anterior</th><th>Atual</th><th>Diferença (R$)</th><th>Variação (%)</th><th>Participação nos aumentos / reduções</th><th>Situação</th></tr></thead><tbody id="anProductBody"></tbody></table></div><div class="sc-pagination"><button id="anPrev" type="button" class="button button-secondary">Anterior</button><span id="anPage"></span><button id="anNext" type="button" class="button button-secondary">Próxima</button></div></div>
+          </section>
+          <section class="card an-concentration"><h3>Concentração do faturamento</h3><p id="anConcentration"></p></section>
+          <details class="sc-issues" open><summary>Fontes e pontos para conferir</summary><ul id="anWarnings"></ul><ul id="anSources"></ul><p>As análises ficam nesta sessão. Exporte antes de recarregar ou trocar de loja. Os arquivos não são sincronizados com marketplaces.</p></details>
+          <div class="card sc-export"><div><strong>Leve a análise para sua rotina</strong><p>O Excel inclui indicadores, todos os produtos, conciliação e critérios. Busca e filtro alteram apenas a prévia.</p></div><div class="op-export-actions"><button id="anCopy" type="button" class="button button-secondary">Copiar resumo</button><button id="anDownload" type="button" class="button button-primary">Baixar análise Excel</button></div></div>
+        </div><p id="anMessage" class="sc-message" role="status" aria-live="polite"></p>
+      </section>
+      <div id="dashGeneral" role="tabpanel" aria-labelledby="dashViewGeneral">
+<div id="legacyStoreMetrics" hidden>
+      <section class="dash-context card" aria-label="Contexto do dashboard"><div><small>LOJA ATIVA</small><strong id="dashAccount">Nenhuma loja selecionada</strong><span id="dashMarket"></span></div><div><small>PERÍODO DA ANÁLISE</small><strong id="dashPeriod">Nenhuma análise disponível</strong><span id="dashSourceDate"></span></div><div><small>ÚLTIMA IMPORTAÇÃO NESTA SESSÃO</small><strong id="dashImport">Nenhuma importação</strong><span id="dashImportTool">Envie um arquivo para começar.</span></div></section>
+      <section aria-labelledby="dashMetricsTitle" class="dash-metrics-section"><div class="dash-section-heading"><div><h3 id="dashMetricsTitle">Resultados da loja</h3><p id="dashSourceNote">Os indicadores aparecem após uma análise.</p></div><label class="dash-source-label">Fonte dos indicadores<select id="dashSource" aria-label="Fonte dos indicadores"><option value="">Nenhuma análise disponível</option></select></label></div>
+      <div class="dash-metrics"><article class="dash-metric card"><span>Faturamento total</span><strong id="dashRevenue">—</strong><small id="dashRevenueNote">Importe vendas para analisar.</small></article><article class="dash-metric card"><span>Investimento em Ads</span><strong id="dashSpend">—</strong><small id="dashSpendNote">Publicidade não informada.</small></article><article class="dash-metric card"><span>ROAS</span><strong id="dashRoas">—</strong><small id="dashRoasNote">Receita atribuída ÷ investimento.</small></article><article class="dash-metric card"><span>TACOS</span><strong id="dashTacos">—</strong><small id="dashTacosNote">Investimento ÷ faturamento.</small></article></div></section>
+      <section class="dash-onboarding" id="dashEmpty"><div><strong>Comece com os dados da sua loja</strong><p>Selecione a conta no topo e importe vendas e publicidade em Relatórios. Para priorizar produtos, comece pela Curva ABC.</p></div><button class="button button-primary" type="button" data-open="reports">Importar resultados</button></section>
+</div>
+      <section aria-labelledby="dashActionsTitle"><div class="dash-section-heading"><div><h3 id="dashActionsTitle">O que vamos fazer agora?</h3><p>Atalhos para as tarefas mais frequentes.</p></div></div><div class="dash-actions">
+      <button class="dash-action card" type="button" data-open="abc"><span class="dash-action-icon" aria-hidden="true">ABC</span><strong>Importar vendas</strong><span>Classifique produtos e priorize sua operação.</span><b>Gerar Curva ABC →</b></button>
+      <button class="dash-action card" type="button" data-open="flash"><span class="dash-action-icon" aria-hidden="true">ϟ</span><strong>Oferta Relâmpago</strong><span>Selecione 15 + 5 e prepare os preços por variação.</span><b>Planejar na Shopee →</b></button>
+      <button class="dash-action card" type="button" data-open="sheets"><span class="dash-action-icon" aria-hidden="true">▦</span><strong>Atualizar a base</strong><span>Confira os novos anúncios e as alterações.</span><b>Abrir Central de planilhas →</b></button>
+      <button class="dash-action card" type="button" data-dashboard-operation="promotion"><span class="dash-action-icon" aria-hidden="true">%</span><strong>Planejar promoções</strong><span>Prepare ofertas em lote com margem revisada.</span><b>Revisar ofertas →</b></button>
+      <button class="dash-action card" type="button" data-open="reports"><span class="dash-action-icon" aria-hidden="true">↗</span><strong>Gerar relatório</strong><span>Reúna faturamento, investimento, ROAS e TACOS.</span><b>Analisar resultados →</b></button>
+      </div></section>
+      <div class="dash-work-grid"><section class="card dash-work-card"><div class="dash-card-heading"><div><p class="eyebrow">PARA CONFERIR</p><h3>Pendências da loja aplicada</h3></div><span id="dashCheckCount" class="count-pill">Não analisado</span></div><p class="dash-help">Cada ferramenta mostra sua própria revisão. As contagens podem incluir os mesmos produtos.</p><div id="dashIssues" aria-live="polite"></div></section>
+      <section class="card dash-work-card history-card"><div class="dash-card-heading"><div><p class="eyebrow">CONTINUE DE ONDE PAROU</p><h3>Curvas salvas do cliente</h3></div><span id="dashHistoryCount" class="count-pill">0</span></div><p class="dash-help">Curvas ABC salvas podem ser retomadas e entram no backup. Relatórios e revisões desta sessão precisam ser exportados.</p><div id="analysisHistory" aria-live="polite"></div></section></div>
+      <p class="dash-footer-note">Sem sincronização com marketplaces. Os resultados refletem os arquivos analisados; não são dados em tempo real.</p>
+      </div>
+    </section>
+<section class="panel tool-page" id="panel-sheets"><div class="section-heading"><div><p class="eyebrow">ORGANIZAÇÃO DE CATÁLOGO</p><h2>Central de planilhas</h2><p>Transforme arquivos completos em uma base pronta para trabalhar.</p></div></div>
+      <div id="toolContext-sheets" class="tool-context"></div>
+<div class="sc-tabs" id="scTabs" role="tablist" aria-label="Tarefas da Central de planilhas"><button type="button" role="tab" aria-controls="scWorkspace" data-sc-mode="update">Atualizar base</button><button type="button" role="tab" aria-controls="scWorkspace" data-sc-mode="sku">Conferir SKUs</button><button type="button" role="tab" aria-controls="scWorkspace" data-sc-mode="compare">Comparar arquivos</button></div>
+<div id="scWorkspace"><div class="sc-task-heading"><h3 id="scTaskTitle"></h3><p id="scTaskDescription"></p></div><ol class="import-progress sc-progress" aria-label="Etapas"><li id="scStep1" aria-current="step"><b>1</b> Enviar e configurar</li><li id="scStep2"><b>2</b> Revisar alterações</li><li id="scStep3"><b>3</b> Baixar resultado</li></ol>
+<div class="work-pair catalog-work-pair"><div class="sc-upload-grid"><section class="card sc-file-card" id="scSlot0" aria-labelledby="scSlotTitle0"><h3 id="scSlotTitle0"></h3><label class="sc-file-label">Selecionar planilha<input id="scFile0" type="file" accept=".xlsx,.xls,.csv,.tsv"></label><p id="scFileStatus0" role="status" class="sc-file-status"></p><div id="scConfig0" hidden><div class="sc-source-options"><label>Aba<select id="scSheet0"></select></label><label>Linha do cabeçalho<input id="scHeader0" type="number" min="1" max="100" value="1"></label></div><div id="scFields0" class="sc-fields"></div></div></section><section class="card sc-file-card" id="scSlot1" aria-labelledby="scSlotTitle1"><h3 id="scSlotTitle1"></h3><label class="sc-file-label">Selecionar planilha<input id="scFile1" type="file" accept=".xlsx,.xls,.csv,.tsv"></label><p id="scFileStatus1" role="status" class="sc-file-status"></p><div id="scConfig1" hidden><div class="sc-source-options"><label>Aba<select id="scSheet1"></select></label><label>Linha do cabeçalho<input id="scHeader1" type="number" min="1" max="100" value="1"></label></div><div id="scFields1" class="sc-fields"></div></div></section></div>
+<section class="card sc-options"><h3>Como deseja tratar os dados?</h3><div id="scUpdateOptions"><label class="sc-check"><input id="scAddNew" type="checkbox" checked>Incluir novos produtos e variações na revisão</label><label class="sc-check"><input id="scOverwrite" type="checkbox">Permitir substituir campos já preenchidos</label><p>Por padrão, somente campos vazios são preenchidos. Valores vazios do arquivo novo não apagam dados da base. Os IDs identificam os registros e não são substituídos. Produtos ausentes da nova exportação permanecem na base.</p></div>
+<div id="scSkuOptions" hidden><div class="sc-rule-grid"><label>Prefixo das sugestões<input id="scPrefix" value="SKU" maxlength="30"></label><label>Modelo de código<input id="scTemplate" value="{prefixo}-{produto}-{variacao}" maxlength="150"></label><label>Padrão esperado (opcional)<input id="scPattern" placeholder="Ex.: ALM-[A-Z0-9+.-]+" maxlength="200"></label></div><p>Use {prefixo}, {produto}, {variacao} e {linha} no modelo. O padrão esperado aceita expressão regular. As sugestões podem ser editadas na revisão; códigos internos de cores e medidas não são inferidos. Sem IDs, a sugestão usa o número da linha.</p></div>
+<div id="scCompareOptions" hidden><label class="sc-key-label">Identificar registros por<select id="scKey"><option value="product">ID do produto + variação quando disponível</option><option value="sku">SKU + variação quando disponível</option></select></label><p>Registros com chaves repetidas ficam pendentes, sem associação automática. Somente colunas associadas entram na comparação.</p></div>
+<div id="scFormulaOptions" class="sc-formula-options" hidden><strong>Esta base contém fórmulas</strong><p>A Central gera um novo arquivo com os valores já calculados. Essa cópia não preserva fórmulas nem as outras abas e não recalcula lucro ou custos após alterações de preço. Seu arquivo original permanece intacto.</p><label class="sc-check"><input id="scValuesOnly" type="checkbox">Exportar uma cópia somente com valores</label></div><details id="scMapping"><summary>Revisar associação das demais colunas</summary><p>Preços precisam de conferência: associe “Preço” da Shopee a “Preço de Cadastro” ou “Preço de Venda” conforme o uso da sua base. Não inferimos essa escolha. À esquerda está a coluna da base ou arquivo anterior. Selecione de qual coluna do novo arquivo vem o valor. Os IDs usam os campos definidos nos cartões acima.</p><label class="sc-key-label">Identificar variações por<select id="scVariantKey"><option value="auto">Automático: ID da variação ou SKU</option><option value="variation">ID da variação</option><option value="sku">SKU</option><option value="none">Somente a chave principal</option></select></label><p>No modo automático, usamos o ID da variação nos dois arquivos; quando não estiver disponível, usamos o SKU. Registros com chave vazia ou repetida ficam pendentes.</p><div class="sc-links" id="scLinks"></div></details><p class="sc-footnote">XLSX, XLS, CSV e TSV · até 50 MB por arquivo. A saída contém valores em um novo arquivo Excel; formatação original, fórmulas, macros, imagens e abas de entrada não são recriadas.</p><div class="sc-run-actions"><button class="button button-secondary" id="scClear" type="button">Limpar arquivos</button><button class="button button-primary" id="scRun" type="button">Revisar atualização</button></div></section>
+</div><p id="scMessage" role="status" aria-live="polite" class="sc-message"></p>
+<section id="scOutput" hidden><div class="section-heading"><div><p class="eyebrow">CONFIRA ANTES DE APLICAR</p><h3>Revisão do resultado</h3><p>Desmarque os registros que deseja deixar de fora.</p></div></div><div id="scCounts" class="sc-kpis"></div><p id="scSchema" class="sc-schema"></p><div class="sc-toolbar"><label>Situação<select id="scFilter"></select></label><label class="sc-search">Buscar registro<input id="scSearch" type="search" placeholder="Produto, ID ou SKU"></label></div><div class="table-wrap sc-table"><table><thead><tr><th><input id="scSelectPage" type="checkbox" aria-label="Selecionar todos os registros desta página"></th><th>Situação</th><th>Produto / identificação</th><th>Alterações e sugestões</th></tr></thead><tbody id="scBody"></tbody></table></div><div class="sc-pagination"><button class="button button-secondary" id="scPrev" type="button">Anterior</button><span id="scPage"></span><button class="button button-secondary" id="scNext" type="button">Próxima</button></div><details class="sc-issues"><summary id="scIssueTitle">Conferir pendências</summary><pre id="scIssues"></pre></details><div class="sc-export card"><div><strong id="scSelected"></strong><p id="scExportNote"></p></div><button id="scDownload" class="button button-primary" type="button" disabled>Baixar Excel revisado</button></div></section></div></section>
+    <section class="panel tool-page" id="panel-base">
+<div class="section-heading"><div><h2>Base da loja</h2><p id="baseShop">Revise e edite anúncios e custos.</p></div><button id="baseImportShortcut" type="button" class="button button-primary" aria-controls="baseSources">Importar planilha</button></div>
+<div id="toolContext-base" class="tool-context"></div>
+<details class="base-card" id="baseSources"><summary>Carregar ou criar base</summary>
+<div class="flash-steps"><div class="flash-step"><h3>Importar planilha</h3><label>Arquivo<input type="file" id="storeBaseFile" accept=".xlsx,.xls,.csv,.tsv"></label><div class="base-fields"><label>Aba<select id="storeBaseSheet"></select></label><label>Linha do cabeçalho<input type="number" id="storeBaseHeader" min="1" value="1"></label></div><p class="flash-note" id="baseSourceGuide">Nos modelos da Shopee e do Mercado Livre, use a aba Anúncios. Os custos e despesas vêm do mesmo arquivo.</p><div id="shopeePromotionSource" class="base-promotion-source" hidden>
+<h4>Promoções ativas da Shopee</h4>
+<label>Planilhas de desconto (discount_nominate)<input id="shopeePromotionFiles" type="file" accept=".xlsx" multiple aria-describedby="shopeePromotionGuide shopeePromotionStatus"></label>
+<p id="shopeePromotionGuide" class="flash-note">Selecione juntas todas as planilhas de promoções ativas desta loja. Os produtos presentes recebem o preço de desconto; os ausentes recebem o preço de cadastro. Sem arquivos, os preços já salvos são mantidos. Novos produtos começam com o preço de cadastro.</p>
+<label class="sc-check"><input id="shopeeNoPromotions" type="checkbox">Sem promoções ativas: usar preço de cadastro em todos os produtos</label>
+<p id="shopeePromotionStatus" role="status" aria-live="polite"></p><button id="shopeePromotionClear" type="button" class="button button-secondary">Limpar promoções</button>
+</div><button type="button" id="storeBaseRead" class="button button-primary">Carregar para revisão</button></div>
+<div class="flash-step"><h3>Base local</h3><div class="flash-toolbar"><button type="button" id="storeBaseSaved" class="button button-secondary">Abrir base salva</button><button type="button" id="baseNew" class="button button-secondary">Criar base em branco</button></div></div></div></details>
+<p id="storeBaseStatus" role="status" aria-live="polite"></p>
+<section id="shopeeSkuPreview" class="base-card" aria-labelledby="shopeePreviewTitle" hidden>
+<div class="base-actions"><div><h3 id="shopeePreviewTitle">Conferir catálogo e SKU Interno</h3><p id="shopeePreviewSource"></p></div><label>Nome da base<input id="shopeeBaseName" maxlength="100" value="Base de anúncios"></label></div>
+<div id="shopeeSkuCounts" class="base-sku-counts" aria-label="Resumo da prévia"></div>
+<p class="flash-note">O SKU Interno reúne quantidade, produto, tamanho e material, sem cor. Ao editar, todas as cores do mesmo anúncio, tamanho e material recebem o novo código. Revise as sugestões antes de salvar.</p>
+<p id="shopeePreviewNote" class="flash-note"></p>
+<p id="shopeePriceSummary" class="flash-note"></p>
+<p id="shopeePreviewStale" class="flash-note" role="status" hidden>As promoções selecionadas mudaram. Clique em Carregar para revisão novamente antes de salvar.</p>
+<details id="shopeePromotionUnmatched" hidden><summary id="shopeePromotionUnmatchedTitle"></summary><p class="flash-note">Estes itens estão nas promoções, mas não foram encontrados no catálogo nem na base salva. Eles não serão incluídos automaticamente.</p><div id="shopeePromotionUnmatchedRows" class="flash-table base-grid"></div></details>
+<div class="base-tools"><label>Situação<select id="shopeeSkuFilter"><option value="all">Todos</option><option value="Gerado">Gerados</option><option value="Revisar">Revisar</option><option value="Existente">Existentes</option></select></label><label>Buscar produto, SKU ou ID<input type="search" id="shopeeSkuSearch" placeholder="Buscar no catálogo"></label></div>
+<div id="shopeeSkuTable" class="flash-table base-grid"></div>
+<div class="flash-toolbar base-pages"><button type="button" class="button button-secondary" id="shopeeSkuPrev">Anterior</button><span id="shopeeSkuPage"></span><button type="button" class="button button-secondary" id="shopeeSkuNext">Próxima</button></div>
+<div class="base-actions base-sku-confirm"><p>Os novos produtos começam sem custos. Lucro, taxas e frete ficam pendentes até o preenchimento.</p><div class="flash-toolbar"><button type="button" class="button button-secondary" id="shopeeSkuCancel">Cancelar prévia</button><button type="button" class="button button-primary" id="shopeeSkuSave">Confirmar / Salvar base nesta loja</button></div></div>
+</section>
+<div id="baseWorkspace" hidden>
+<div class="base-card base-actions"><div><label for="storeBaseName">Nome da base</label><input id="storeBaseName" maxlength="100" value="Base de anúncios"><p id="baseOrigin"></p></div><div class="flash-toolbar"><button type="button" id="storeBaseExport" class="button button-secondary">Exportar Excel</button><button type="button" id="storeBaseSave" class="button button-primary">Salvar base nesta loja</button></div></div>
+<div class="base-nav" role="group" aria-label="Área da base"><button type="button" id="baseViewAds" aria-pressed="true">Anúncios</button><button type="button" id="baseViewCosts" aria-pressed="false">Custos e despesas</button><button type="button" id="baseViewBulk" aria-pressed="false">Preços em lote</button><button type="button" id="baseViewImports" aria-pressed="false">Importações</button></div>
+<div id="baseAds" class="base-card">
+<div class="base-table-head"><h3>Anúncios cadastrados</h3><div class="base-tools"><label class="base-search-label"><span class="reference-sr">Buscar por produto, SKU ou ID</span><input type="search" id="baseSearch" placeholder="Buscar produto ou SKU"></label><label>Colunas<select id="baseColumns"><option value="summary">Principais</option><option value="all">Todas as colunas</option></select></label><button type="button" id="storeBaseAdd" class="button button-secondary">Adicionar anúncio</button></div></div>
+
+<div id="baseRowEditor" class="flash-step" hidden><h3 id="baseRowTitle">Editar anúncio</h3><div class="base-fields" id="baseRowFields"></div><div class="flash-toolbar"><button type="button" class="button button-primary" id="baseRowApply">Aplicar edição</button><button type="button" class="button button-secondary" id="baseRowCancel">Cancelar</button></div></div>
+<div id="storeBaseTable" class="flash-table base-grid"></div>
+<div class="base-table-foot"><div><p id="storeBaseInfo"></p><p id="baseFinanceInfo"></p></div><div class="flash-toolbar base-pages"><button type="button" id="storeBasePrev" class="button button-secondary">Anterior</button><span id="storeBasePage"></span><button type="button" id="storeBaseNext" class="button button-secondary">Próxima</button></div></div></div>
+<div id="baseCostsView" class="base-card" hidden><h3>Custos e despesas</h3><p id="baseCostsEmpty"></p><div id="baseFinanceFields">
+<h4>Despesas da loja</h4><div class="base-fields"><label>Publicidade / TACOS (%)<input id="baseRate0" inputmode="decimal"></label><label>Impostos (%)<input id="baseRate1" inputmode="decimal"></label><label>Outras despesas (%)<input id="baseRate2" inputmode="decimal"></label></div><button type="button" class="button button-secondary" id="baseFinanceApply">Aplicar despesas</button> <button type="button" class="button button-secondary" id="baseFinanceCancel">Cancelar edição</button>
+<h4>Custos por SKU interno</h4><div class="base-tools"><label>Buscar SKU<input type="search" id="baseCostSearch"></label><button type="button" id="baseCostAdd" class="button button-secondary">Adicionar custo</button></div>
+<div id="baseCostEditor" class="flash-step" hidden><div class="base-fields"><label>SKU interno<input id="baseCostSku"></label><label>Compra / produção (R$)<input id="baseCostBuy" inputmode="decimal"></label><label>Custos extras (R$)<input id="baseCostExtra" inputmode="decimal"></label></div><div class="flash-toolbar"><button type="button" id="baseCostApply" class="button button-primary">Aplicar custo</button><button type="button" id="baseCostCancel" class="button button-secondary">Cancelar</button></div></div>
+<div id="baseCostTable" class="flash-table base-grid"></div><div class="flash-toolbar base-pages"><button type="button" id="baseCostPrev" class="button button-secondary">Anterior</button><span id="baseCostPage"></span><button type="button" id="baseCostNext" class="button button-secondary">Próxima</button></div></div></div>
+<div id="baseBulkView" class="base-card" hidden><h3>Alterar preços em lote</h3><p>Somente nesta loja. Use valores negativos para reduzir por percentual ou reais. Esta ação altera o cadastro local, sem enviar preços ao marketplace.</p><label>SKUs internos (um por linha)<textarea id="baseBulkSkus" rows="3"></textarea></label><label>Preços<select id="baseBulkField"><option value="sale">Venda</option><option value="list">Cadastro</option><option value="both">Venda e cadastro</option></select></label><label>Operação<select id="baseBulkMode"><option value="fixed">Definir valor</option><option value="percent">Ajustar percentual</option><option value="amount">Acrescentar/reduzir R$</option></select></label><label>Valor<input id="baseBulkValue" inputmode="decimal"></label><button id="baseBulkPreview" class="button button-secondary">Gerar prévia</button><div id="baseBulkResult" class="flash-table"></div><button id="baseBulkApply" class="button button-primary" disabled>Aplicar selecionados</button></div><div id="baseImportsView" class="base-card" hidden>
+<h3>Importações do marketplace</h3><p>Selecione a rotina e confira a prévia. As alterações são locais e só são guardadas ao salvar a base.</p>
+<div class="base-fields"><label>Rotina<select id="baseIntegrationMode"></select></label><label>Arquivo do marketplace<input id="baseIntegrationFile" type="file" accept=".xlsx"></label></div>
+<p id="baseIntegrationGuide" class="file-guide"></p>
+<label class="sc-check" id="baseIntegrationCoverage" hidden><input type="checkbox" id="baseIntegrationFull">Confirmo que o arquivo cobre todas as promoções ativas. Voltar ao preço de cadastro para itens ausentes.</label>
+<div class="flash-toolbar"><button type="button" class="button button-secondary" id="baseIntegrationReview">Gerar prévia</button><button type="button" class="button button-primary" id="baseIntegrationApply" disabled>Aplicar à base</button><button type="button" class="button button-secondary" id="baseIntegrationExport" disabled>Baixar Excel da revisão</button></div>
+<p id="baseIntegrationStatus" role="status"></p><div id="baseIntegrationPreview"></div>
+</div></div></section>
+    <section class="panel tool-page" id="panel-flash">
+      <div class="section-heading"><div><p class="eyebrow">PLANEJAMENTO · SHOPEE</p><h2>Oferta Relâmpago</h2><p>Selecione até 20 produtos, revise preços por variação e exporte no modelo da Shopee.</p></div></div>
+      <div id="toolContext-flash" class="tool-context"></div>
+      <div class="flash-steps"><article class="flash-step"><h3>1. Desempenho dos produtos</h3><label>Relatório parentskudetail<input type="file" id="flashParents" accept=".xlsx,.xls"></label><label>Mínimo de visitantes para sugestões<input type="number" id="flashMinVisits" min="1" step="1" value="30"></label><p class="flash-note">15 comprovados: vendas pagas, pedidos e conversão. 5 testes: visitantes e carrinhos entre os demais. A ABC usa somente totais dos anúncios. Os 20 são uma meta: não completamos com produtos abaixo do mínimo.</p></article><article class="flash-step"><h3>2. Preços das promoções</h3><label>Uma ou mais planilhas de promoções<input type="file" id="flashPromotions" accept=".xlsx,.xls" multiple></label><p class="flash-note">Selecione todos os arquivos da mesma loja juntos. Aceita relatórios de promoção (aba Produto Pago) e arquivos discount_nominate com preço original e preço de desconto. Confira se os preços estão vigentes. Nem todos os produtos do relatório de desempenho terão preço correspondente. Preços ausentes podem ser preenchidos na revisão.</p></article></div>
+      <div class="flash-toolbar tool-action-bar"><button type="button" id="flashClear" class="button button-secondary">Limpar planejamento</button><button type="button" id="flashLoad" class="button button-primary">Analisar e sugerir 15 + 5</button></div><p id="flashStatus" role="status" aria-live="polite">Selecione uma loja Shopee e carregue os arquivos.</p><p class="flash-note" id="flashSources"></p>
+      <div id="flashReview" hidden><section class="card tool-block" aria-labelledby="flashSelectionTitle"><h3 id="flashSelectionTitle">3. Revise os produtos selecionados</h3><p id="flashCount"></p><p class="flash-note">Desmarque um produto para substituí-lo por outro da lista. Alterar a seleção ou o mínimo de visitantes refaz os preços: faça essa etapa antes dos ajustes.</p><div class="flash-table" id="flashCandidates"></div></section><section class="card tool-block" aria-labelledby="flashPricingTitle"><h3 id="flashPricingTitle">4. Ajuste os preços por variação</h3><p class="flash-note">Desconto total calculado sobre o preço original: mínimo de 1%. O preço final deve ser menor que o promocional. O ajuste padrão reduz R$ 0,01. Em conflitos, escolha a promoção ou preencha os valores, confira o ID e confirme a revisão. Estoque será definido manualmente na Shopee.</p>
+      <div class="flash-toolbar"><label>Ajuste em todas as variações incluídas<select id="flashAdjustment"><option value="amount">Reduzir valor da promoção (R$)</option><option value="percent">Desconto total sobre original (%)</option><option value="price">Definir preço final (R$)</option></select></label><label>Valor<input type="number" id="flashValue" min="0" step="0.01" value="0.01"></label><button type="button" id="flashBulk" class="button button-secondary">Aplicar às incluídas</button></div>
+      <div class="flash-toolbar"><label>Filtrar produto<select id="flashProductFilter"><option value="">Todos os produtos</option></select></label><label><input type="checkbox" id="flashPendingOnly">Mostrar somente pendências</label><button type="button" class="button button-secondary" id="flashPrev">Anterior</button><span id="flashPage"></span><button type="button" class="button button-secondary" id="flashNext">Próxima</button></div><p id="flashOfferCount"></p><div class="flash-table" id="flashOffers"></div><div class="flash-final"><label><input type="checkbox" id="flashConfirmed">Conferi a loja, os IDs, os preços vigentes e as variações incluídas. Sei que as excluídas não serão exportadas.</label><button type="button" id="flashExport" class="button button-primary" disabled>Exportar para Shopee</button></div></section></div>
+    </section>
+    <section class="panel tool-page" id="panel-operations">
+  <div class="section-heading"><div><p class="eyebrow">TRABALHO DO DIA A DIA</p><h2>Rotinas comerciais</h2><p>Prepare ofertas, atualize custos e confira seus resultados em um só lugar.</p></div></div>
+      <div id="toolContext-operations" class="tool-context"></div>
+  <div id="opTabs" class="sc-tabs op-tool-tabs" role="tablist" aria-label="Rotinas comerciais">
+    <button type="button" role="tab" data-op-mode="promotion" aria-controls="opWorkspace">Promoções</button><button type="button" role="tab" data-op-mode="costs" aria-controls="opWorkspace">Custos por SKU</button><button type="button" role="tab" data-op-mode="profit" aria-controls="opWorkspace">Rentabilidade</button><button type="button" role="tab" data-op-mode="stock" aria-controls="opWorkspace">Reposição</button><button type="button" role="tab" data-op-mode="weekly" aria-controls="opWorkspace">Resumo semanal</button><button type="button" role="tab" data-op-mode="validate" aria-controls="opWorkspace">Validar anúncios</button>
+  </div>
+  <div id="opWorkspace" role="tabpanel">
+    <div class="sc-task-heading"><h3 id="opTaskTitle"></h3><p id="opDescription"></p></div>
+    <div id="opPromotionModes" class="op-subtabs" role="tablist" aria-label="Modo de planejamento"><button type="button" role="tab" data-promo-mode="batch" aria-controls="opForm">Importar planilha</button><button type="button" role="tab" data-promo-mode="quick" aria-controls="opForm">Simulação rápida</button></div>
+    <ol class="import-progress sc-progress" aria-label="Etapas da rotina"><li id="opStep1" aria-current="step"><b>1</b> Configurar dados</li><li id="opStep2"><b>2</b> Revisar resultado</li><li id="opStep3"><b>3</b> Baixar planilha</li></ol>
+    <div id="opForm"><div id="opSources" class="sc-upload-grid"></div>
+      <section class="card sc-options op-options"><h3 id="opParametersTitle">Regras da análise</h3><div id="opParameters" class="form-grid"></div><p id="opParameterHelp"></p><p id="opNotice" class="op-info"></p><label class="sc-check" id="opSnapshotLabel" hidden><input id="opSnapshot" type="checkbox">Autorizo exportar a base somente com valores, sem fórmulas e sem outras abas.</label><p class="sc-footnote">XLSX, XLS, CSV e TSV · até 50 MB por arquivo. A saída é um novo Excel com valores. Os arquivos originais permanecem intactos.</p><div class="sc-run-actions"><button id="opClear" type="button" class="button button-secondary">Limpar dados</button><button id="opRun" type="button" class="button button-primary">Revisar planejamento</button></div></section>
+    </div>
+    <p id="opMessage" class="sc-message" role="status" aria-live="polite"></p>
+    <section id="opOutput" hidden><div class="section-heading"><div><p class="eyebrow">CONFIRA ANTES DE EXPORTAR</p><h3>Revisão do resultado</h3><p id="opSummary"></p></div></div><div id="opKpis" class="sc-kpis"></div><p id="opReviewHelp" class="sc-schema"></p>
+      <div class="sc-toolbar"><label id="opFilterLabel">Situação<select id="opFilter"><option value="all">Todas</option><option>Dentro da margem</option><option>Abaixo da margem</option><option>Pendente</option></select></label><label class="sc-search">Buscar no resultado<input type="search" id="opSearch" placeholder="SKU, produto ou informação"></label></div>
+      <div class="table-wrap op-table"><table><thead id="opHead"></thead><tbody id="opBody"></tbody></table></div>
+      <div class="sc-pagination"><button id="opPrev" class="button button-secondary" type="button">Anterior</button><span id="opPage"></span><button id="opNext" class="button button-secondary" type="button">Próxima</button></div>
+      <details id="opIssueDetails" class="sc-issues" hidden><summary>Conferir pendências de custos</summary><pre id="opIssues"></pre></details>
+      <div class="card sc-export"><div><strong id="opSelected"></strong><p id="opExportNote"></p></div><div class="op-export-actions"><button id="opCopy" class="button button-secondary" type="button" hidden>Copiar resumo</button><button id="opDownload" class="button button-primary" type="button">Baixar Excel revisado</button></div></div>
+    </section>
+  </div>
+</section>
+<section class="panel tool-page" id="panel-settings">
+      <div class="section-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h2>Configurações e dados</h2><p>Organize seus clientes, confira as fontes de taxas e mantenha uma cópia dos seus dados.</p></div></div>
+      <div id="accountSelectorsSettings"></div><div id="accountManagement"></div>
+    <section class="card tool-block public-info" aria-labelledby="backupSettingsTitle">
+      <h3 id="backupSettingsTitle">Armazenamento e backup</h3>
+      <article><strong>Gratuita e sem cadastro</strong><span>Use todas as funções sem criar uma conta.</span></article>
+      <article><strong>Seus dados ficam no dispositivo</strong><span>Planilhas são processadas somente neste navegador.</span></article>
+      <article><strong>Taxas revisadas</strong><span>Pesquisa em 20/10/2026. Consulte o status por marketplace na calculadora.</span></article>
+      <p id="saveStatus" role="status" aria-live="polite">Dados armazenados neste navegador.</p><div class="backup-actions">
+        <button class="button button-secondary" id="exportBackup" type="button">Baixar backup</button>
+        <button class="button button-secondary" id="restoreBackupButton" type="button">Restaurar backup</button>
+        <input id="restoreBackupFile" type="file" accept="application/json,application/zip,.json,.zip" hidden>
+      </div>
+    </section>
+
+    <aside class="publication-notice">
+      <strong>Confira os dados:</strong>
+      <span>Os cálculos são estimativas de apoio à decisão. Taxas, impostos, campanhas e condições comerciais podem mudar; confirme os valores no painel de cada marketplace.</span>
+    </aside>
+
+    </section>
+    <section class="panel tool-page" id="panel-calculator">
+      <div class="section-heading">
+        <div><p class="eyebrow">CALCULADORA DE PREÇOS</p><h2>Precificação e margem real</h2><p>Calcule preços e margens considerando custos, impostos, comissões, publicidade e promoções.</p></div>
+      </div>
+      <div id="toolContext-calculator" class="tool-context"></div>
+      <div class="calculator-shell card">
+        <form id="quickCalculator" class="calculator-form" aria-labelledby="calculatorFormTitle">
+          <h3 id="calculatorFormTitle">Dados da simulação</h3>
+          <div class="calculator-mode-grid">
+            <label class="advanced-field">Modo de Cálculo<select id="calcMode"><option value="pricing">Precificar Produto</option><option value="margin">Descobrir Margem</option></select></label>
+            <label class="advanced-field" id="calcMarginTypeLabel">Tipo da Margem de Contribuição<select id="calcMarginType"><option value="percentage">Margem Percentual (%)</option><option value="reais">Margem em Reais (R$)</option></select></label>
+            <label>Marketplace<select id="calcMarketplace"><option value="shopee">Shopee</option><option value="mercado-livre">Mercado Livre</option><option value="amazon">Amazon</option><option value="magalu">Magalu</option><option value="custom">Personalizado</option></select></label>
+            <label class="advanced-field">Perfil de taxas<select id="calcRateProfile"></select></label>
+            <label class="advanced-field" id="calcAmazonPlanLabel" hidden>Plano Amazon<select id="calcAmazonPlan"><option value="professional">Profissional</option><option value="individual">Individual (+ R$ 2/item)</option></select></label>
+          </div>
+          <div class="rate-profile-note" id="calcRateNote"></div><div id="calcRateSource" class="rate-source" role="status"></div>
+          <label id="calcAmazonInstallmentsLabel" class="switch-label" hidden><input id="calcAmazonInstallments" type="checkbox">Produto inscrito no parcelamento sem juros Amazon (1,5% a partir de R$ 40)</label>
+          <div class="calculator-fields">
+            <label class="advanced-field" id="calcSalePriceLabel" hidden>Preço de Venda (R$)<div class="input-prefix"><span>R$</span><input id="calcSalePrice" inputmode="decimal" placeholder="0,00"></div></label>
+            <label>Custo de aquisição / valor pago à fábrica *<div class="input-prefix"><span>R$</span><input id="calcCost" inputmode="decimal" placeholder="0,00"></div><small class="field-help">Para revendedores, o preço cobrado pela fábrica é o custo de aquisição.</small></label>
+            <label class="advanced-field">Custo fixo adicional por unidade (R$)<div class="input-prefix"><span>R$</span><input id="calcFixedFee" inputmode="decimal" value="0"></div></label>
+            <label>Frete, embalagem e outros custos por unidade<div class="input-prefix"><span>R$</span><input id="calcOtherCosts" inputmode="decimal" value="0"></div><small class="field-help">Informe apenas os custos pagos por você.</small></label>
+            <label>Alíquota de Imposto (%)<div class="input-suffix"><input id="calcTax" inputmode="decimal" value="0"><span>%</span></div></label>
+            <label class="advanced-field">Comissão do Marketplace (%)<div class="input-suffix"><input id="calcCommission" inputmode="decimal" value="0"><span>%</span></div></label>
+            <label class="advanced-field">Publicidade (%)<div class="input-suffix"><input id="calcAds" inputmode="decimal" value="0"><span>%</span></div></label>
+            <label class="advanced-field">Outras Despesas (%)<div class="input-suffix"><input id="calcOther" inputmode="decimal" value="0"><span>%</span></div></label>
+            <label id="calcPromotionLabel">Promoção (%)<div class="input-suffix"><input id="calcPromotion" inputmode="decimal" value="0"><span>%</span></div></label>
+            <label id="calcMarginLabel">Margem de Contribuição (%)<div class="input-suffix"><input id="calcMargin" inputmode="decimal" value="10"><span id="calcMarginUnit">%</span></div></label>
+            <label>Final do preço sugerido<select id="calcPriceEnding"><option value="90">R$ x,90</option><option value="99">R$ x,99</option><option value="00">Número inteiro</option></select></label>
+            <label class="span-2">Preços de produtos semelhantes (opcional)<textarea id="calcCompetitorPrices" rows="2" placeholder="Cole preços separados por espaço, vírgula ou linha. Ex.: 119,90; 124,99; 139,90"></textarea><small class="field-help" id="competitorPricesHint">A calculadora usa a mediana para evitar que valores muito fora do padrão distorçam a análise.</small></label>
+            <label class="advanced-field">Preço mínimo de semelhantes (opcional)<div class="input-prefix"><span>R$</span><input id="calcReferenceMin" inputmode="decimal" placeholder="0,00"></div></label>
+            <label class="advanced-field">Preço médio de semelhantes (opcional)<div class="input-prefix"><span>R$</span><input id="calcReferenceAverage" inputmode="decimal" placeholder="0,00"></div></label>
+            <label class="advanced-field">Preço máximo de semelhantes (opcional)<div class="input-prefix"><span>R$</span><input id="calcReferenceMax" inputmode="decimal" placeholder="0,00"></div></label>
+            <label class="advanced-field">Data da pesquisa<input id="calcReferenceDate" type="date"></label>
+          </div>
+          <div class="calculator-actions"><button class="button button-primary" type="submit">Calcular</button><button class="button button-secondary" id="compareMarketplaces" type="button">Comparar 4 marketplaces</button><button class="button button-secondary" id="clearCalculator" type="button">Limpar</button></div>
+        </form>
+        <section class="calculator-results" id="calculatorResults" aria-labelledby="calculatorResultTitle">
+          <h3 id="calculatorResultTitle">Resultado da simulação</h3>
+          <article><small id="calcResultLabel1">Valor Ideal de Venda</small><strong id="calcResult1">R$ 0,00</strong></article>
+          <article><small id="calcResultLabel2">Preço final sugerido</small><strong id="calcResult2">R$ 0,00</strong></article>
+          <article><small id="calcResultLabel3">Margem em R$</small><strong id="calcResult3">R$ 0,00</strong></article>
+          <div class="calculator-viability" id="calculatorViability">
+            <div><small>Saúde financeira</small><strong class="status-badge not-evaluated" id="calcFinancialStatus">Aguardando cálculo</strong></div>
+            <div><small>Competitividade</small><strong class="status-badge not-evaluated" id="calcCompetitiveStatus">Sem referência</strong></div>
+            <p id="calcViabilityDetail">Informe os dados e faça o cálculo para avaliar o produto.</p>
+          </div>
+        </section>
+      </div>
+      <div class="calculator-extras" id="calculatorExtras" hidden>
+        <details class="card calculation-breakdown" open><summary>Entenda como chegamos ao preço</summary><div id="calculationBreakdown"></div></details>
+        <section class="card scenario-card"><div class="scenario-heading"><div><h3>Cenários de preço</h3><p>Compare lucro, margem e competitividade antes de decidir.</p></div></div><div class="scenario-grid" id="pricingScenarios"></div></section>
+      </div>
+      <section class="card comparison-card" id="marketplaceComparison" hidden><div class="scenario-heading"><div><h3>Comparação entre marketplaces</h3><p>Estimativa com os perfis de taxas configurados na ferramenta.</p></div></div><div class="table-wrap"><table><thead><tr><th>Marketplace</th><th>Preço sugerido</th><th>Taxa aplicada</th><th>Resultado líquido</th><th>Lucro</th><th>Margem</th><th>Situação</th></tr></thead><tbody id="comparisonBody"></tbody></table></div></section>
+      <div class="formula-note" id="formulaNote">O valor de cadastro preserva o valor ideal depois da promoção aplicada.</div>
+    </section>
+
+    <section class="panel tool-page" id="panel-abc">
+      <div class="section-heading results-heading">
+        <div><p class="eyebrow">ANÁLISE DE VENDAS</p><h2>Curva ABC por faturamento</h2><p>Descubra quais anúncios concentram o faturamento e priorize estoque, preço e campanhas.</p></div>
+        <button class="button button-secondary" id="abcLoadExample" type="button">Carregar exemplo</button>
+      </div>
+      <div id="toolContext-abc" class="tool-context"></div>
+
+      <details class="abc-help"><summary>Como funciona a classificação?</summary><div class="abc-intro">
+        <article class="card">
+          <h3>Como a classificação é calculada</h3>
+          <p>O sistema consolida as variações pelo ID-base do anúncio, soma o faturamento, ordena do maior para o menor e calcula a participação acumulada. No TikTok Shop, a base é o GMV do grupo “Tudo”; os valores por canal não são somados novamente. No Mercado Livre, códigos como <strong>MLB5334113522_183238691734</strong> são agrupados em <strong>MLB5334113522</strong>.</p>
+        </article>
+        <article class="card abc-rule">
+          <strong>Participação do anúncio</strong>
+          <span>Faturamento do anúncio ÷ faturamento total × 100</span>
+        </article>
+      </div>
+
+      </details>
+      <ol class="import-progress" aria-label="Etapas da análise"><li id="stageUpload" aria-current="step"><b>1</b> Enviar arquivos</li><li id="stageReview"><b>2</b> Conferir dados</li><li id="stageAnalyze"><b>3</b> Analisar e exportar</li></ol>
+      <section class="abc-setup tool-flow" aria-labelledby="abcUploadTitle">
+        <div class="work-pair abc-work-pair"><div class="work-box"><h3>Período e classificação</h3><div class="abc-config"><label>Período da análise<input id="abcPeriod" type="month"><small>Informe o mês dos relatórios para identificar o histórico.</small></label>
+          <label>Marketplace<select id="abcMarketplace"><option value="mercado-livre">Mercado Livre</option><option value="shopee">Shopee</option><option value="tiktok-shop">TikTok Shop</option><option value="generic">Outro / genérico</option></select></label>
+          <label>Classe A até (%)<input id="abcThresholdA" inputmode="decimal" value="80"></label>
+          <label>Classe B até (%)<input id="abcThresholdB" inputmode="decimal" value="95"></label>
+        </div>
+        <div id="abcFileGuide" class="file-guide" role="note"></div></div><div class="work-box abc-upload-box">
+        <input id="abcFiles" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple hidden>
+        <div class="abc-drop" id="abcDropZone">
+          <span class="upload-icon" aria-hidden="true">⇧</span>
+          <strong id="abcUploadTitle">Envie o relatório de vendas</strong>
+          <span>Arraste uma ou mais planilhas ou selecione os arquivos.</span>
+          <small>É necessário ter uma coluna de ID do anúncio e outra de faturamento. Arquivos e cálculos permanecem somente neste navegador.</small>
+          <button class="button button-primary" id="abcSelectFiles" type="button">Selecionar planilhas</button>
+        </div>
+        <div class="abc-processing" id="abcProcessing" hidden><span class="abc-spinner" aria-hidden="true"></span><span>Lendo as planilhas e identificando as colunas…</span></div>
+        <div class="file-list" id="abcFileList"></div>
+        <div class="abc-detection" id="abcDetectionSummary" hidden></div>
+        </div></div><div class="abc-actions tool-action-bar">
+          <button class="button button-secondary" id="abcClear" type="button">Limpar</button>
+          <button class="button button-primary" id="abcAnalyze" type="button" disabled>Gerar Curva ABC</button>
+        </div>
+      </section>
+
+      <section class="abc-results" id="abcResults" hidden>
+        <div class="kpi-grid" id="abcKpis"></div>
+        <div id="abcAudit"></div><div class="abc-notice" id="abcAnalysisNotice"></div>
+        <div class="filter-row">
+          <label>Classe<select id="abcClassFilter"><option value="all">Todas</option><option value="A">Classe A</option><option value="B">Classe B</option><option value="C">Classe C</option></select></label>
+          <label class="search-label">Buscar<input id="abcSearch" type="search" placeholder="ID, SKU ou produto"></label>
+          <button class="button button-secondary" id="abcResetFilters" type="button">Limpar filtros</button><button class="button button-secondary" id="abcSaveAnalysis" type="button">Salvar análise</button>
+          <button class="button button-primary" id="abcExportExcel" type="button">Baixar ABC por ID</button>
+          <button class="button button-secondary" id="abcExportVariations" type="button">Baixar ABC com variações</button>
+        </div>
+        <p id="abcTableMeta" class="table-meta"></p>
+        <div class="table-wrap">
+          <table class="abc-result-table">
+            <thead><tr><th>Posição</th><th>Classe</th><th>Anúncio</th><th>Faturamento</th><th>Participação</th><th>Acumulado</th><th>Unidades</th><th>Consolidação</th></tr></thead>
+            <tbody id="abcResultBody"></tbody>
+          </table>
+          <div id="abcEmpty" class="empty-state" hidden><p>Nenhum anúncio encontrado.</p><small>Revise os filtros ou as colunas do relatório.</small></div>
+        </div>
+      </section>
+      <details class="product-options" id="storesSection"><summary>Comparar produtos entre lojas</summary>
+        <p>Compare duas ou três lojas do mesmo marketplace e mês. Os IDs podem ser diferentes: a associação precisa representar o mesmo produto, kit e tamanho.</p>
+        <p class="file-guide">Arquivos necessários: uma ABC por ID de cada loja (duas ou três lojas), exportadas pelo programa para o mesmo mês e marketplace. Não use o arquivo com variações.</p><div class="form-grid"><label>Cliente / grupo de lojas<input id="storesClient" placeholder="Use o mesmo nome nos próximos meses"></label><label>Marketplace<select id="storesMarket"><option value="shopee">Shopee</option><option value="mercado-livre">Mercado Livre</option><option value="tiktok-shop">TikTok Shop</option></select></label><label>Mês das curvas<input type="month" id="storesMonth"></label></div>
+<div class="form-grid"><label>Nome da loja 1<input id="storeName0" placeholder="Nome fixo para reutilizar associações"></label><label class="span-2">Curva ABC da loja 1<input type="file" id="storeFile0" accept=".xlsx"></label></div>
+<div class="form-grid"><label>Nome da loja 2<input id="storeName1" placeholder="Nome fixo para reutilizar associações"></label><label class="span-2">Curva ABC da loja 2<input type="file" id="storeFile1" accept=".xlsx"></label></div>
+<div class="form-grid"><label>Nome da loja 3 (opcional)<input id="storeName2" placeholder="Nome fixo para reutilizar associações"></label><label class="span-2">Curva ABC da loja 3<input type="file" id="storeFile2" accept=".xlsx"></label></div>
+        <label class="switch-label"><input id="storesConfirmed" type="checkbox">Conferi as lojas, o mesmo mês e os mesmos critérios A/B/C nos arquivos.</label>
+        <button type="button" class="button button-primary" id="storesLoad">Carregar e revisar correspondências</button><p id="storesStatus" role="status"></p>
+        <div id="storesReview" hidden><h3>Associe os produtos equivalentes</h3><p>Use o mesmo código nas lojas para o mesmo produto (ex.: FRONHA-AVULSA). Um anúncio por loja em cada grupo. Kits e tamanhos diferentes devem receber códigos diferentes. Campo vazio permanece pendente.</p><p>O programa sugere SKU exato apenas quando o anúncio tem um único SKU e esse SKU não se repete entre anúncios da loja. Sem a aba Curva ABC com SKUs, a associação é manual. Confirme as sugestões antes de comparar.</p><div id="storesMatches"></div><div class="result-actions"><button id="storesSave" class="button button-secondary" type="button">Confirmar e salvar associações</button><button id="storesBuild" class="button button-primary" type="button">Confirmar e comparar lojas</button></div></div>
+        <div id="storesOutput" hidden><p>Classes, faturamento, unidades, participação e posição em cada loja. Sobreposição não comprova que uma loja está tirando vendas de outra.</p><div class="form-grid"><label>Mostrar<select id="storesFilter"><option value="all">Todos</option><option value="overlap">Classe A em várias lojas</option><option value="different">Classe A em uma loja e outra classe nas demais</option><option value="single">Encontrado em apenas uma loja (associado)</option><option value="pending">Correspondência pendente</option></select></label><label>Buscar<input type="search" id="storesSearch" placeholder="Código, nome ou ID"></label></div><div class="table-wrap"><table><thead id="storesHead"></thead><tbody id="storesBody"></tbody></table></div><div class="result-actions"><button id="storesPrev" type="button" class="button button-secondary">Anterior</button><span id="storesPage"></span><button id="storesNext" type="button" class="button button-secondary">Próxima</button><button id="storesDownload" type="button" class="button button-primary">Baixar comparação filtrada</button></div></div>
+      </details>
+      <details class="product-options" id="compareSection">
+        <summary>Comparar períodos da Curva ABC</summary>
+        <div class="form-grid"><label>Análise salva anterior<select id="compareSavedBefore"><option value="">Selecionar análise</option></select></label><label>Análise salva atual<select id="compareSavedAfter"><option value="">Selecionar análise</option></select></label><button id="compareLoadSaved" class="button button-secondary" type="button">Usar análises salvas</button></div><p>Ou envie dois arquivos exportados pelo programa com a aba Curva ABC ID. A comparação usa o ID do anúncio e preserva as classes de cada arquivo.</p>
+        <div class="form-grid">
+          <label>Cliente / conta<input id="compareAccount" placeholder="Ex.: Asas de Anjo — loja principal"></label>
+          <p class="file-guide">Arquivos necessários: ABC por ID do período atual e ABC por ID do período anterior, da mesma loja e marketplace. Use os arquivos exportados pelo programa; o arquivo com variações não é aceito nesta comparação.</p><label>Marketplace<select id="compareMarket"><option value="shopee">Shopee</option><option value="mercado-livre">Mercado Livre</option><option value="tiktok-shop">TikTok Shop</option></select></label>
+          <label>Mês anterior<input id="compareMonthBefore" type="month"></label>
+          <label>Mês atual<input id="compareMonthAfter" type="month"></label>
+          <label>Curva anterior<input id="compareBefore" type="file" accept=".xlsx"><small id="compareBeforeStatus" role="status"></small></label>
+          <label>Curva atual<input id="compareAfter" type="file" accept=".xlsx"><small id="compareAfterStatus" role="status"></small></label>
+        </div>
+        <p>Os arquivos antigos não identificam automaticamente a conta e o período. Compare meses completos e confira se os critérios A/B/C são os mesmos. As diferenças não são ajustadas pelo número de dias.</p>
+        <label class="switch-label"><input type="checkbox" id="compareConfirmed">Conferi que os arquivos são da mesma conta e correspondem aos meses informados.</label>
+        <button class="button button-primary" id="compareRun" type="button">Comparar períodos</button>
+        <div id="compareOutput" hidden>
+          <p id="compareSummary" role="status"></p>
+          <div class="form-grid"><label>Mostrar<select id="compareFilter"><option value="all">Todos</option><option value="up">Crescimento</option><option value="down">Queda</option><option value="class">Mudança de classe</option><option value="missing">Presente em apenas um período</option></select></label><label>Buscar anúncio<input id="compareSearch" type="search" placeholder="Produto ou ID"></label></div>
+          <div class="table-wrap"><table><thead><tr><th>Produto / ID</th><th>Situação</th><th>Faturamento anterior</th><th>Faturamento atual</th><th>Diferença R$</th><th>Variação %</th><th>Unidades anterior → atual</th><th>Classe anterior → atual</th><th>Participação anterior → atual</th><th>Posição anterior → atual</th></tr></thead><tbody id="compareBody"></tbody></table></div>
+          <div class="result-actions"><button class="button button-secondary" type="button" id="comparePrev">Anterior</button><span id="comparePage"></span><button class="button button-secondary" type="button" id="compareNext">Próxima</button><button class="button button-primary" type="button" id="compareDownload" disabled>Baixar comparação filtrada</button></div>
+          <p>Não encontrado não significa venda zero. “Sem base” indica ausência de um registro ou faturamento anterior igual a zero. As posições são calculadas por faturamento, com a mesma posição para empates.</p>
+        </div>
+      </details>
+
+    </section>
+    <section class="panel tool-page" id="panel-stock">
+      <header class="section-heading"><div><p class="eyebrow">PLANEJAMENTO DE REPOSIÇÃO</p><h2 id="stockTitle">Estoque baixo e reposição</h2><p>Encontre os produtos que precisam de atenção e priorize pelas classes da Curva ABC.</p></div></header>
+      <div id="toolContext-stock" class="tool-context"></div>
+      <section class="stock-section" aria-labelledby="stockTitle">
+        <section class="card tool-block stock-intake" aria-labelledby="stockIntakeTitle"><h3 id="stockIntakeTitle">Arquivos de origem</h3>
+        <label class="stock-market-label">Marketplace<select id="stockMarketplace"><option value="mercado-livre">Mercado Livre</option><option value="shopee">Shopee</option><option value="tiktok-shop">TikTok Shop — estoque indisponível</option><option value="generic">Outro — estoque indisponível</option></select></label>
+        <div class="stock-upload-grid">
+          <label class="stock-upload"><span class="stock-upload-title"><b aria-hidden="true">1</b> Planilha de estoque</span><span class="stock-help">Envie a exportação de estoque da mesma loja, com ID/SKU e quantidade disponível. Ela será cruzada com a ABC por ID.</span><input id="stockFile" type="file" accept=".xlsx,.xls,.csv,.tsv"></label>
+          <div class="stock-upload"><label><span class="stock-upload-title"><b aria-hidden="true">2</b> Curva ABC</span><span class="stock-help">Use a análise atual ou envie o arquivo ABC por ID exportado pelo programa.</span><input id="stockABCFile" type="file" accept=".xlsx"></label><button id="stockUseCurrent" type="button" class="button button-secondary">Usar análise atual</button></div>
+        </div>
+        <div class="stock-source-bar"><p id="stockSource" role="status" aria-live="polite">Aguardando planilha de estoque e Curva ABC.</p><button id="stockClear" type="button" class="button button-secondary">Limpar arquivos</button></div>
+        </section>
+        <section class="card tool-block stock-filters"><div class="stock-filter-heading"><h4>Configure sua análise</h4><span>Estoque baixo inclui os produtos zerados.</span></div>
+          <div class="stock-controls stock-filter-main">
+            <label>Aba de estoque<select id="stockSheet" disabled></select></label>
+            <label>Estoque baixo até<div class="input-suffix"><input id="stockLimit" type="number" min="0" step="1" value="5"><span>un.</span></div></label>
+            <label>Mostrar<select id="stockMode"><option value="low">Estoque baixo</option><option value="zero">Somente zerados</option><option value="all">Todos os saldos</option></select></label>
+          </div>
+          <div class="stock-controls stock-filter-secondary">
+            <label>Classificação para filtro e download<select id="stockBasis"><option value="listingClass">Curva do anúncio</option><option value="variationClass">Curva da variação</option></select></label>
+            <label>Classe<select id="stockClass"><option value="all">Todas as classes</option><option>A</option><option>B</option><option>C</option><option>Sem vendas</option><option>Sem correspondência</option></select></label>
+            <label>Buscar produto<input id="stockSearch" type="search" placeholder="Nome, SKU ou ID"></label>
+          </div>
+        </section>
+        <section class="card tool-block stock-results" aria-labelledby="stockResultTitle"><h3 id="stockResultTitle">Resultados de estoque</h3>
+        <div id="stockKpis" class="stock-kpis"></div>
+        <p id="stockSummary" class="stock-summary" aria-live="polite"></p>
+        <p id="stockWarnings" class="stock-warning"></p>
+        <details class="stock-issues"><summary>Conferir linhas descartadas</summary><p id="stockIssues"></p></details>
+        <div class="table-wrap stock-table"><table><thead><tr><th>Produto / ID</th><th>Variação / SKU</th><th>Estoque vendedor</th><th>Curva anúncio</th><th>Curva variação</th></tr></thead><tbody id="stockBody"></tbody></table></div>
+        <div class="stock-empty"><span class="stock-empty-icon" aria-hidden="true">↥</span><strong>Seu relatório de reposição aparece aqui</strong><p>Carregue o estoque e uma Curva ABC para identificar os produtos com saldo baixo.</p></div>
+        <footer class="stock-footer"><div class="stock-pagination"><button id="stockPrev" type="button" class="button button-secondary" aria-label="Página anterior">← Anterior</button><span id="stockPage" aria-live="polite"></span><button id="stockNext" type="button" class="button button-secondary" aria-label="Próxima página">Próxima →</button></div><button id="stockExport" type="button" class="button button-primary" disabled>Baixar Contagem Estoque</button></footer>
+        <p class="stock-footnote">O Excel inclui todos os resultados do filtro nas cinco colunas do modelo Contagem Estoque. O saldo corresponde ao arquivo enviado; classes ausentes não são convertidas para C.</p>
+        </section>
+      </section>
+    </section>
+    <section class="panel tool-page" id="panel-ads">
+      <div class="section-heading"><div><p class="eyebrow">PLANEJAMENTO</p><h2>Produtos e orçamento para Ads</h2><p>Prepare um teste semanal com base nas vendas, no limite disponível e na margem estimada.</p></div></div>
+      <div id="toolContext-ads" class="tool-context"></div>
+      <div class="work-pair ads-work-pair"><section class="card ads-card">
+        <h3>1. Sua loja e a Curva ABC</h3>
+        <div class="form-grid"><label>Cliente / conta<input id="adsAccount" placeholder="Nome da loja"></label><label>Marketplace<select id="adsMarket"><option value="shopee">Shopee</option><option value="mercado-livre">Mercado Livre</option></select></label><label>Mês da Curva ABC<input id="adsMonth" type="month"></label><label class="span-3">Curva ABC exportada pelo programa<input id="adsFile" type="file" accept=".xlsx"><small id="adsFileStatus" role="status"></small></label></div>
+        <button class="button button-secondary" id="adsUseCurrent" type="button">Usar Curva ABC atual</button>
+        <label class="switch-label"><input id="adsSourceConfirmed" type="checkbox">Conferi que a Curva ABC corresponde a esta conta e ao mês informado.</label>
+        </section><section class="card ads-card"><h3>2. Limites do teste</h3>
+        <div class="form-grid"><label>Máximo disponível por semana (R$)<input id="adsBudget" type="number" min="0.01" step="0.01" placeholder="Quanto cabe no seu caixa?"></label><label>Quantos produtos quer impulsionar?<input id="adsCount" type="number" min="1" step="1" value="3"></label><label>Verba por produto / semana (opcional, R$)<input id="adsPerProduct" type="number" min="0.01" step="0.01" placeholder="Em branco: sugestão automática"></label><label>Objetivo<select id="adsGoal"><option value="sales">Priorizar produtos com histórico de vendas</option><option value="test">Testar produtos de menor participação</option></select></label><label>Margem estimada antes de Ads (%)<input id="adsMargin" type="number" min="0.01" max="99.99" step="0.01" placeholder="Após custo, taxas, impostos e frete"></label></div>
+        <p>Sem verba por produto, a regra inicial distribui até metade do teto entre os candidatos e deixa o restante em reserva. Você pode editar a sugestão. Valores informados por você substituem essa regra; não são mínimos do marketplace. A sugestão reduz a quantidade quando o teto não comporta todos os produtos. A margem deve descontar custos e despesas, exceto publicidade; não use markup.</p>
+        <label class="switch-label"><input id="adsHistory" type="checkbox">Já tenho histórico de anúncios</label>
+        <div id="adsHistoryFields" class="form-grid" hidden><label>Período do histórico<input id="adsHistoryPeriod" placeholder="Ex.: 01 a 31/08/2026"></label><label>Gasto com Ads nesse período (R$)<input id="adsSpend" type="number" min="0.01" step="0.01"></label><label>Receita atribuída aos Ads no mesmo período (R$)<input id="adsAttributed" type="number" min="0" step="0.01"></label></div>
+        <button id="adsRun" class="button button-primary" type="button">Sugerir plano semanal</button>
+      </section>
+      </div><section id="adsOutput" class="card ads-card" hidden>
+        <h3>3. Revise produtos e distribuição</h3><p id="adsCriteria"></p><p id="adsEconomics"></p><p id="adsHistoryNote"></p>
+        <p>Você pode selecionar outros candidatos na tabela. Só aparecem anúncios com faturamento positivo e classe A, B ou C. A classe indica participação nas vendas, não retorno comprovado de publicidade.</p>
+        <div class="table-wrap"><table><thead><tr><th>Usar</th><th>Produto / ID</th><th>Classe</th><th>Faturamento</th><th>Verba semanal (R$)</th><th>Motivo</th></tr></thead><tbody id="adsBody"></tbody></table></div>
+        <p id="adsAllocation" role="status"></p>
+        <label class="switch-label"><input id="adsStockConfirmed" type="checkbox">Conferi que os produtos selecionados têm estoque suficiente para o teste e estão disponíveis para venda.</label>
+        <h3>Acompanhe durante a semana</h3><p id="adsFollowup">Confira diariamente gasto e estoque. Registre cliques, pedidos e receita atribuída por produto no mesmo período. Revise a distribuição ao final da semana, considerando o prazo de atribuição da plataforma. Investigue itens que gastaram sem vender; não aumente a verba automaticamente por serem classe A. Com pouco volume, uma semana pode ser insuficiente para concluir. Revise margem e custos antes de ampliar o teste.</p>
+        <button id="adsDownload" class="button button-primary" type="button" disabled>Baixar plano semanal</button>
+      </section>
+    </section>
+    <section class="panel tool-page" id="panel-monthly" aria-labelledby="monthlyTitle">
+      <header class="section-heading">
+        <div>
+          <p class="eyebrow">APRESENTAÇÃO · CONSOLIDADO DO CLIENTE</p>
+          <h2 id="monthlyTitle">Relatório Mensal</h2>
+          <p id="monthlySubtitle">Números consolidados do mês atual comparados ao mês anterior para preencher a apresentação.</p>
+        </div>
+        <div class="result-actions">
+          <button type="button" id="monthlyCopy" class="button button-primary">Copiar números</button>
+        </div>
+      </header>
+      <div class="client-controls">
+        <div class="client-filters">
+          <div class="scope-fields">
+            <label>Cliente ativo<input id="monthlyClientName" type="text" readonly></label>
+            <label>Mês de referência<select id="monthlyPeriod"><option value="">Nenhum mês salvo</option></select></label>
+          </div>
+          <span id="monthlyCompareBadge" class="count-pill">Aguardando dados</span>
+        </div>
+      </div>
+      <section class="card tool-block mr-sources-bar" id="monthlySourcesCard">
+        <div class="mr-sources-bar-head" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <strong style="display:block;margin-bottom:2px">Fontes consolidadas do mês</strong>
+            <p id="monthlySourcesSummary" class="client-note" style="margin:0">Os dados deste relatório são puxados automaticamente das importações feitas em <strong>Relatórios</strong>.</p>
+          </div>
+          <button type="button" id="monthlyGoReports" class="button button-secondary">Importar / complementar em Relatórios</button>
+        </div>
+      </section>
+      <div id="monthlyContent"></div>
+    </section>
+    <section class="panel tool-page" id="panel-reports">
+      <div class="section-heading"><div><p class="eyebrow">ANÁLISES</p><h2>Relatórios de resultados</h2><p>Reúna vendas e publicidade para apresentar ao cliente.</p></div></div>
+      <div id="toolContext-reports" class="tool-context"></div>
+      <section class="report-card report-setup tool-flow">
+        <div class="work-pair report-work-pair"><div class="work-box"><h3>Loja e período</h3>
+        <div class="report-grid"><label>Cliente / loja<input id="reportAccount" placeholder="Ex.: Casa Linda · Loja 1"></label><label>Marketplace<select id="reportMarket"><option value="shopee">Shopee</option><option value="mercado-livre">Mercado Livre</option><option value="tiktok-shop">TikTok Shop</option></select></label><label>Período<select id="reportPeriod"><option value="weekly">Semanal · 7 dias</option><option value="fortnight">Quinzenal · 15 dias</option><option value="monthly">Mensal · mês completo</option><option value="custom">Personalizado · escolher datas</option></select></label><label>Data inicial<input type="date" id="reportStart"></label><label>Data final (ajustável)<input type="date" id="reportEnd"></label></div>
+        </div><div class="work-box"><h3>Arquivos de origem</h3><div id="reportCurrentSources"></div></div></div><section class="card tool-block report-review-setup" aria-labelledby="reportReviewTitle"><h3 id="reportReviewTitle">Conferência e comparação</h3><details class="report-source report-instructions"><summary>Orientações de importação</summary><p class="report-info">Carregue uma fonte de vendas e uma de Ads do mesmo período e loja. No relatório de desempenho da conta Shopee, usamos a aba Produto Pago por padrão; escolha Pedido Feito para analisar pedidos realizados. Esse resumo diário não permite montar uma Curva ABC completa. Selecione valores monetários, não taxas ou percentuais. Em vendas, use receita por produto/linha, evitando totais de pedidos repetidos. Na Shopee, confira a escolha entre totais dos anúncios e variações.</p>
+        <p>No TikTok Shop, os valores de faturamento nas comparações representam GMV. Para comparar lojas sem SKU, confirme manualmente os produtos equivalentes. TikTok Shop: envie Shop Analytics · Key metrics para resultados diários. Ads é opcional: use Campaign overview data por dia do GMV Max, com todas as campanhas da loja. Arquivos de produtos ou promoções não substituem o investimento completo. Nas comparações de Curva ABC, utilize os arquivos exportados pelo programa e períodos sem sobreposição.</p><details class="report-source"><summary>Quais arquivos enviar em cada marketplace?</summary><p><strong>Shopee:</strong> em Vendas, use parentskudetail (somente totais dos anúncios, vendas pagas) ou o resumo diário Produto Pago. Em Ads, use Dados Gerais de Anúncios (Despesas e GMV). O arquivo por produto não fornece pedidos únicos nem ticket médio.</p><p><strong>Mercado Livre:</strong> em Vendas, use Vendas BR / Mercado Livre e Mercado Shops. Em Ads, use o relatório Product Ads de anúncios patrocinados, com Investimento e Receita em moeda local. Relatórios de desempenho de publicações não substituem o relatório de vendas por transação.</p><p><strong>TikTok Shop:</strong> em Vendas, use Shop Analytics · Key metrics. Em Ads, use Campaign overview data por dia do GMV Max, cobrindo todas as campanhas da loja. Product data detalha produtos e não substitui o resumo de investimento.</p><p>Revise loja, período e totais antes de confirmar. Ads agregado por mês exige o mesmo mês nas vendas: não é dividido entre semanas. Receita atribuída de Ads nunca é somada ao faturamento. Reimportar a mesma loja e período substitui o resultado salvo, sem duplicá-lo.</p></details></details><details class="report-source"><summary>Atualizar dados já salvos</summary><label class="report-check"><input type="checkbox" id="reportUseSavedSales">Usar vendas já salvas no dashboard para esta loja e este período, se não carregar outro arquivo de vendas.</label><label class="report-check"><input type="checkbox" id="reportKeepSavedAds" checked>Manter Ads já salvo para esta loja e período, se não carregar outro arquivo de Ads.</label><p>Para acrescentar Ads depois: escolha a mesma loja e as mesmas datas, marque “Usar vendas já salvas”, carregue o Ads, confira as colunas e gere novamente. No TikTok, use Campaign overview data. Desmarcar “Manter Ads” e gerar sem arquivo de Ads remove esses indicadores do resultado salvo.</p></details><p class="file-guide">Período personalizado: escolha as datas inicial e final. Em vendas por transação, dias sem vendas podem não aparecer no arquivo: confirme a abrangência da exportação. Ads agregado só pode ser usado no intervalo completo indicado na origem.</p>
+        <label class="report-check"><input type="checkbox" id="reportUsePrevious">Comparar com um período anterior da mesma loja</label>
+        <div id="reportPrevious" hidden><div class="report-grid"><label>Início anterior<input type="date" id="reportPreviousStart"></label><label>Fim anterior<input type="date" id="reportPreviousEnd"></label></div><p>Carregue os dois arquivos anteriores com os mesmos critérios e janela de atribuição. As datas podem ser ajustadas; diferenças de duração serão indicadas.</p><div id="reportPreviousSources"></div></div>
+        <details class="report-source report-complements" id="reportComplementsBox">
+          <summary>Dados complementares para o Relatório Mensal (opcional · Visitas, Conversão e Ads por Curva ABC)</summary>
+          <p class="client-note" style="margin-top:8px">Tudo o que você enviar aqui fica salvo para a loja selecionada e alimenta o <strong>Relatório Mensal</strong> automaticamente (você pode enviar um ou vários meses de uma vez, sem precisar reenviar Vendas).</p>
+          <div class="mr-extra-box" style="margin-bottom:14px">
+            <h4>Planilhas complementares de tráfego / desempenho</h4>
+            <p class="client-note"><strong>Shopee:</strong> <em>Visão Geral de Vendas</em> (Pedidos, Ticket Médio, Conversão). <strong>Mercado Livre:</strong> <em>Desempenho das Publicações</em> (Visitas, Conversão, Qtd. de Anúncios). <strong>TikTok Shop:</strong> <em>Key metrics</em> (Visitantes, Conversão) e <em>Desempenho de Produtos</em> (Qtd. de Anúncios e Top 5). O mês é identificado automaticamente.</p>
+            <label>Planilha(s) complementares (.xlsx ou .csv)<input id="reportComplementFiles" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple></label>
+            <div class="result-actions" style="margin-top:10px">
+              <button type="button" id="reportComplementClear" class="button button-secondary">Limpar complementos da loja</button>
+            </div>
+            <p id="reportComplementStatus" class="client-note" role="status" aria-live="polite"></p>
+          </div>
+          <div class="work-pair">
+            <div class="mr-extra-box">
+              <h4>Visitas / Taxa de conversão manual (opcional)</h4>
+              <p class="client-note">Se não enviar planilha complementar, informe manualmente as visitas ou a taxa de conversão (%) do mês selecionado e do mês anterior.</p>
+              <div id="reportConversionInputs" class="mr-conv-grid"></div>
+            </div>
+            <div class="mr-extra-box">
+              <h4>Ads extras por produto / Curva ABC (opcional)</h4>
+              <p class="client-note">Os arquivos de <em>Product Ads</em> (ML) e <em>Dados Gerais de Anúncios</em> (Shopee) enviados acima já alimentam a Curva ABC automaticamente ao gerar o relatório. Use este campo apenas para planilhas extras (ex.: <em>Grupo de Anúncios</em> da Shopee ou <em>Curva ABC</em> exportada).</p>
+              <label>Planilha(s) extras de Ads por produto ou Curva ABC<input id="reportExtraAdsFiles" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple></label>
+              <div class="result-actions" style="margin-top:10px">
+                <button type="button" id="reportExtraAdsClear" class="button button-secondary">Limpar Ads por produto da loja</button>
+              </div>
+              <p id="reportExtraAdsStatus" class="client-note" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </details>
+        <button class="button button-primary" type="button" id="reportRun">Gerar relatório</button><p id="reportError" role="alert"></p></section>
+      </section>
+      <section class="card report-card" id="reportOutput" hidden><p id="reportImportSummary" role="status"></p>
+        <h2>Resultados do período</h2><p>“Não disponível” indica falta de dados suficientes. O investimento não é descontado do faturamento para estimar lucro.</p>
+        <button id="reportOpenAnalyst" class="button button-secondary" type="button">Ver no dashboard Analista</button><div id="reportKpis" class="report-kpis"></div><h3>Leitura do período</h3><ul id="reportInsights"></ul>
+        <label>Observações e próximos passos para o cliente<textarea id="reportComment" placeholder="Adicione sua análise e as ações combinadas com o cliente."></textarea></label>
+        <div class="result-actions"><button id="reportPrint" class="button button-primary" type="button">Abrir relatório / Salvar PDF</button><button id="reportHtml" class="button button-secondary" type="button">Baixar relatório HTML</button><button id="reportExcel" class="button button-secondary" type="button">Baixar Excel completo</button></div>
+        <p>Na prévia, clique em “Imprimir / Salvar como PDF” e escolha “Salvar como PDF” no navegador. O HTML também abre sem internet.</p>
+        <h3>Produtos e Curva ABC</h3><p id="reportProductCount"></p><div class="table-wrap"><table><thead><tr><th>ID / SKU</th><th>Produto</th><th>Unidades</th><th>Faturamento</th><th>Participação</th><th>Classe</th></tr></thead><tbody id="reportProducts"></tbody></table></div>
+        <details class="report-source"><summary>Fontes e critérios de cálculo</summary><ul id="reportCriteria"></ul></details><details class="report-source"><summary>Conferência das linhas</summary><div id="reportAudit"></div></details>
+      </section>
+    </section>
+    <section class="panel tool-page" id="panel-mass-pricing" aria-labelledby="mpPanelTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OPERAÇÃO COMERCIAL · MERCADO LIVRE</p>
+          <h2 id="mpPanelTitle">Precificação em massa</h2>
+          <p>Calcule preço de venda e preço de cadastro sem erro circular na matriz 2026 de peso × faixa de preço do Mercado Livre, com detecção automática de zona de salto de faixa.</p>
+        </div>
+        <div class="mp-head-actions">
+          <button type="button" id="mpDownloadTemplate" class="button button-secondary">Baixar planilha modelo</button>
+          <button type="button" id="mpExportExcel" class="button button-primary">Baixar Excel precificado</button>
+        </div>
+      </div>
+
+      <section class="card mp-import-card">
+        <div id="mpDropzone" class="mp-dropzone">
+          <div class="mp-dropzone-text">
+            <strong>Importe sua base do Mercado Livre ou planilha de produtos</strong>
+            <p>Aceita a base completa do ML (abas <em>Anúncios</em>, <em>SKUs e Custos</em>, <em>Custos - Cliente</em>, <em>Dimensões dos Anúncios</em> e <em>Tabela_Faixas</em>) ou qualquer planilha tabular <code>.xlsx</code>, <code>.xls</code> ou <code>.csv</code> com SKU, Custo e Peso/Dimensões.</p>
+          </div>
+          <div class="mp-dropzone-actions">
+            <label class="button button-primary mp-upload-btn" for="mpFileInput">Escolher arquivo</label>
+            <input id="mpFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv" hidden>
+            <button type="button" id="mpClearData" class="button button-secondary">Limpar</button>
+          </div>
+        </div>
+        <p id="mpImportStatus" class="mp-import-status" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="card mp-params-card" aria-labelledby="mpParamsTitle">
+        <div class="mp-params-head">
+          <h3 id="mpParamsTitle">Parâmetros globais de precificação</h3>
+          <span class="mp-params-note">Alterações recalculam toda a tabela instantaneamente · Custo, peso e comissão também podem ser editados linha a linha.</span>
+        </div>
+
+        <div class="mp-params-grid">
+          <label>
+            <span>Tipo de comissão ML</span>
+            <select id="mpCommissionMode">
+              <option value="sheet">Usar Tarifa de Venda da planilha</option>
+              <option value="classic">Clássico (global)</option>
+              <option value="premium">Premium (global)</option>
+              <option value="custom">Personalizada (global)</option>
+            </select>
+          </label>
+          <label>
+            <span id="mpCommissionValueLabel">Comissão padrão se vazia (%)</span>
+            <input id="mpCommissionValue" type="number" step="0.1" min="0" max="90" value="14">
+          </label>
+          <label>
+            <span>Imposto sobre venda (%)</span>
+            <input id="mpTaxPct" type="number" step="0.1" min="0" max="90" value="8">
+          </label>
+          <label>
+            <span>Publicidade / Ads (%)</span>
+            <input id="mpAdsPct" type="number" step="0.1" min="0" max="90" value="3">
+          </label>
+          <label>
+            <span>Outras despesas (%)</span>
+            <input id="mpOtherPct" type="number" step="0.1" min="0" max="90" value="1">
+          </label>
+          <label>
+            <span>Embalagem / custo extra (R$)</span>
+            <input id="mpExtraFixed" type="number" step="0.05" min="0" value="0">
+          </label>
+          <label>
+            <span>Meta de resultado</span>
+            <select id="mpTargetType">
+              <option value="margin">Margem líquida (%)</option>
+              <option value="profit">Lucro líquido (R$)</option>
+            </select>
+          </label>
+          <label>
+            <span id="mpTargetValueLabel">Margem líquida desejada (%)</span>
+            <input id="mpTargetValue" type="number" step="0.5" min="0" max="90" value="20">
+          </label>
+          <label>
+            <span>Arredondamento Preço de Venda</span>
+            <select id="mpRounding">
+              <option value="99">Terminar em ,99</option>
+              <option value="90">Terminar em ,90</option>
+              <option value="exact">Exato (centavos)</option>
+            </select>
+          </label>
+          <label>
+            <span>Arredondamento Preço de Cadastro</span>
+            <select id="mpListRounding">
+              <option value="exact">Exato (= Venda ÷ fator)</option>
+              <option value="90">Terminar em ,90</option>
+              <option value="99">Terminar em ,99</option>
+            </select>
+          </label>
+          <div class="mp-promo-field">
+            <label>
+              <span>Desconto para Preço de Cadastro (%)</span>
+              <input id="mpPromoDiscount" type="number" step="1" min="0" max="80" value="15">
+            </label>
+            <div class="mp-promo-presets">
+              <button type="button" class="mp-chip" data-mp-promo="0">0%</button>
+              <button type="button" class="mp-chip" data-mp-promo="15">15% (/0,85)</button>
+              <button type="button" class="mp-chip" data-mp-promo="20">20% (/0,80)</button>
+              <button type="button" class="mp-chip" data-mp-promo="25">25% (/0,75)</button>
+            </div>
+            <small id="mpPromoFactorHint" class="mp-sub"></small>
+          </div>
+          <label>
+            <span>Reputação (faixas ≥ R$ 79)</span>
+            <select id="mpReputationMode">
+              <option value="green">Verde / MercadoLíder (1,00x)</option>
+              <option value="custom">Ajuste personalizado (fora do verde)</option>
+            </select>
+          </label>
+          <label id="mpReputationMultWrap" hidden>
+            <span>Multiplicador tarifa ≥ R$ 79</span>
+            <input id="mpReputationMult" type="number" step="0.05" min="0.5" max="3" value="1.2">
+          </label>
+        </div>
+
+        <div class="mp-params-toggles">
+          <label class="mp-check"><input type="checkbox" id="mpInferWeight" checked>Inferir faixa de peso pelo frete atual quando não houver peso ou dimensões cadastrados</label>
+          <label class="mp-check"><input type="checkbox" id="mpLowPriceCap">Aplicar teto de 50% do preço na tarifa para itens abaixo de R$ 19,00</label>
+        </div>
+
+        <details class="mp-matrix-details">
+          <summary>Consultar tabela operacional Mercado Livre 2026 (peso × faixa de preço)</summary>
+          <p class="mp-sub">Peso cobrado = maior valor entre peso físico e peso cubado <code>(Altura × Largura × Comprimento ÷ 6000)</code>. Se a planilha importada contiver a aba <em>Tabela_Faixas</em>, os valores dela são aplicados automaticamente.</p>
+          <div id="mpMatrixPreview"></div>
+        </details>
+      </section>
+
+      <section id="mpEmptyState" class="card mp-empty-state">
+        <h3>Nenhum catálogo carregado ainda</h3>
+        <p>Envie sua planilha do Mercado Livre acima (ou baixe o modelo) para precificar todo o catálogo de uma vez, calcular o Preço de Cadastro para a Central de Promoções e identificar produtos em zona de salto de faixa.</p>
+      </section>
+
+      <div id="mpWorkspace" hidden>
+        <div id="mpSummaryCards" class="mp-kpi-grid" aria-live="polite"></div>
+
+        <section class="card mp-table-card">
+          <div class="mp-toolbar">
+            <div class="mp-toolbar-filters">
+              <input id="mpSearch" type="search" placeholder="Buscar por MLB, SKU, produto ou variação…">
+              <select id="mpStatusFilter" aria-label="Filtrar por status">
+                <option value="all">Todos os itens</option>
+                <option value="ok">Apenas precificados</option>
+                <option value="jump">Apenas zona de salto de faixa</option>
+                <option value="pending">Apenas pendentes (custo/peso)</option>
+                <option value="error">Apenas com erro</option>
+              </select>
+              <select id="mpGroupMode" aria-label="Agrupamento">
+                <option value="all">Todas as linhas (variações)</option>
+                <option value="listing">Agrupar por Anúncio (MLB)</option>
+                <option value="sku">Agrupar por SKU Interno</option>
+              </select>
+            </div>
+            <div class="mp-toolbar-actions">
+              <button type="button" id="mpApplyAllCeilings" class="button button-secondary" hidden>Aplicar teto nos saltos</button>
+              <button type="button" id="mpResetPinned" class="button button-secondary" hidden>Desfazer tetos fixados</button>
+            </div>
+          </div>
+
+          <div class="table-wrap mp-table-wrap">
+            <table class="mp-table">
+              <thead>
+                <tr>
+                  <th>Anúncio / SKU / Produto</th>
+                  <th>Custo (R$)</th>
+                  <th>Peso (kg)</th>
+                  <th>Comissão (%)</th>
+                  <th>Faixa & Tarifa ML</th>
+                  <th>Preço de Venda</th>
+                  <th>Preço de Cadastro</th>
+                  <th>Lucro / Margem</th>
+                  <th>Alerta / Ação</th>
+                </tr>
+              </thead>
+              <tbody id="mpTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="mpPagination" class="mp-pagination"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Análise e Gestão de Marketplaces</strong>
+      <p>Criada para facilitar a análise de vendas, estoque e resultados de lojas em marketplaces.</p>
+    </div>
+    <div class="footer-notes">
+      <p><strong>Privacidade:</strong> os dados são salvos no navegador e não são enviados para nossos servidores.</p>
+      <p><strong>Responsabilidade:</strong> os resultados são estimativas e não substituem análise contábil, fiscal ou comercial.</p>
+    </div>
+    <div class="footer-actions">
+      <a class="button button-secondary" href="https://www.instagram.com/felipe.social/" target="_blank" rel="noopener noreferrer">Enviar sugestão</a>
+      <span>Uma iniciativa de <a href="https://www.instagram.com/felipe.social/" target="_blank" rel="noopener noreferrer">Felipe Heidenblut · @felipe.social</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="clientImportDialog"><div class="dialog-header"><h3>Selecione a loja do arquivo</h3><button id="clientImportClose" class="button button-secondary" type="button" aria-label="Fechar">×</button></div><div id="clientImportChoices" class="dialog-content"></div></dialog>
+  <dialog id="periodCorrectionDialog"><div class="dialog-header"><h3>Ajustar período salvo</h3><button type="button" class="button button-secondary" id="periodCorrectionClose">Fechar</button></div><div class="dialog-content"><p>Use quando o intervalo foi salvo a partir da primeira/última venda, mas o relatório representa o mês inteiro. Não somamos períodos sobrepostos nem estimamos valores dos dias ausentes.</p><label>Resultado a corrigir<select id="periodCorrectionRecord"></select></label><label>Mês completo de referência<input type="month" id="periodCorrectionMonth"></label><p id="periodCorrectionDetails"></p><label><input type="checkbox" id="periodCorrectionConfirmed">Conferi na origem: os dias acrescentados não tiveram vendas, pedidos, unidades, gasto em Ads nem receita atribuída. Os valores já salvos representam o total do mês.</label><p id="periodCorrectionStatus" role="status"></p><button type="button" class="button button-primary" id="periodCorrectionSave">Confirmar correção</button><p>O registro muda de intervalo, sem duplicar ou somar os valores. A origem da correção fica registrada. Se já existir outro resultado da mesma loja para o mês completo, a correção será bloqueada.</p></div></dialog>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/core/db-runtime.js?v=5"></script>
+  <dialog id="analystDialog" aria-labelledby="analystDialogTitle">
+    <div class="an-dialog-head"><h2 id="analystDialogTitle">Tarefa</h2><button type="button" class="button button-secondary" id="analystDialogClose" aria-label="Fechar formulário">×</button></div>
+    <form id="analystForm"><div id="analystFormFields" class="an-form-grid"></div><p id="analystFormError" class="an-error" role="alert"></p><div class="an-dialog-actions"><button type="button" class="button button-secondary" id="analystDialogCancel">Cancelar</button><button type="submit" class="button button-primary">Salvar</button></div></form>
+  </dialog>
+  <script data-app-src="js/core/analyst-core.js?v=5"></script>
+  <script data-app-src="js/core/core.js?v=6"></script>
+  <script data-app-src="js/core/app-storage.js?v=5"></script>
+  <script data-app-src="js/core/abc-engine.js?v=7"></script>
+  <script data-app-src="js/core/stock-ads-core.js?v=5"></script>
+  <script data-app-src="js/core/reports-engine.js?v=7"></script>
+  <script data-app-src="js/core/monthly-complements.js?v=1"></script>
+  <script data-app-src="js/core/catalog-engine.js?v=7"></script>
+  <script data-app-src="js/core/commercial-engine.js?v=5"></script>
+  <script data-app-src="js/core/mass-pricing-core.js?v=1"></script>
+  <script data-app-src="js/ui/app.js?v=7"></script>
+  <script data-app-src="js/ui/calculator.js?v=6"></script>
+  <script data-app-src="js/ui/abc-stock-ui.js?v=5"></script>
+  <script data-app-src="js/ui/accounts.js?v=6"></script>
+  <script data-app-src="js/ui/analysis-ui.js?v=6"></script>
+  <script data-app-src="js/ui/catalog-ui.js?v=7"></script>
+  <script data-app-src="js/ui/commercial-ui.js?v=5"></script>
+  <script data-app-src="js/ui/dashboard-ui.js?v=7"></script>
+  <script data-app-src="js/ui/monthly-report.js?v=8"></script>
+  <script data-app-src="js/ui/mass-pricing-ui.js?v=1"></script>
+  <script data-app-src="js/ui/analyst.js?v=5"></script>
+  <script src="js/ui/db-boot.js?v=5"></script>
+</body>
+</html>

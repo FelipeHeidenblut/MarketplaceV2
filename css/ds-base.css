@@ -1,0 +1,248 @@
+/* ==========================================================================
+   Design System Base — Reset, Anti-Overflow Guards, Typography & System States
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* Global Grid & Flex Anti-Overflow Guard: prevents long words/files from breaking columns */
+:where(
+  main, section, article, aside, figure, header, footer, div, form, fieldset, details, label
+) {
+  min-width: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--text-primary);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+h2 { font-size: clamp(21px, 2vw, 26px); font-weight: 650; }
+h3 { font-size: var(--text-lg); font-weight: 600; }
+h4 { font-size: var(--text-base); font-weight: 600; }
+
+p, li {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+ul, ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+small {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+pre, code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Tabular numbers across all financial metrics & tables */
+table,
+.client-metric strong,
+.dash-metric strong,
+.kpi strong,
+.an-metric strong,
+.revenue-headline strong,
+.calculator-results strong,
+.scenario-option strong,
+.base-number,
+.stock-quantity {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#workspaceMain:focus {
+  outline: none;
+}
+
+/* Functional Visibility Contracts (DO NOT REMOVE — used by JS & tests) */
+[hidden] {
+  display: none !important;
+}
+
+.legacy-disabled {
+  display: none !important;
+}
+
+.simple-mode .advanced-field {
+  display: none !important;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+}
+
+body.client-needs-store .panel.active:not(#panel-overview):not(#panel-settings):not(#panel-analyst):not(#panel-monthly) {
+  display: none !important;
+}
+
+/* Screen-reader only */
+.reference-sr,
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip Link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* System Boot & Database Status Banners */
+.database-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-align: center;
+}
+
+.database-status {
+  position: sticky;
+  top: 0;
+  z-index: 600;
+  margin-left: var(--side-width);
+  padding: 10px 20px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-bottom: 1px solid var(--warning-border);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: center;
+}
+
+.database-status.is-error {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-bottom-color: var(--danger-border);
+}
+
+/* Subtle Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@media (max-width: 980px) {
+  .database-status {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

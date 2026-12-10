@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Design System Tokens — Gestão Marketplace v2
+   Hybrid Bento (Ref 1) + W.Sender Workspace (Ref 2) · Coral/Orange + Mint
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Bento Surfaces */
+  --bg-canvas: #f2f4f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f8fa;
+  --bg-hover: #eef1f5;
+  --bg-active: #e5e9f0;
+  --bg-elevated: #ffffff;
+
+  /* High-Contrast Dark Bento Card (Ref 1 Top-Right Gauge Card) */
+  --contrast-bg: #141821;
+  --contrast-surface: #202634;
+  --contrast-border: rgba(255, 255, 255, 0.08);
+  --contrast-text: #f8fafc;
+  --contrast-muted: #94a3b8;
+  --contrast-accent: #34d399;
+
+  /* Text Hierarchy */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-faint: #9ca3af;
+  --text-inverse: #ffffff;
+
+  /* Crisp Hairline Borders */
+  --border-subtle: rgba(17, 24, 39, 0.07);
+  --border-default: rgba(17, 24, 39, 0.12);
+  --border-strong: rgba(17, 24, 39, 0.22);
+
+  /* Brand Accent — W.Sender Vibrant Coral / Orange */
+  --accent: #f05a28;
+  --accent-hover: #dc4b1b;
+  --accent-soft: rgba(240, 90, 40, 0.1);
+  --accent-border: rgba(240, 90, 40, 0.28);
+  --accent-gradient: linear-gradient(135deg, #ff6b35 0%, #ea580c 100%);
+
+  /* Semantic Status (Soft Pastel Pills like Ref 1 & Ref 2) */
+  --success: #059669;
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+
+  --warning: #d97706;
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+
+  --danger: #e11d48;
+  --danger-text: #be123c;
+  --danger-bg: #fff1f2;
+  --danger-border: #fecdd3;
+
+  --info: #2563eb;
+  --info-text: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+
+  /* Distinguishable Chart Palette */
+  --chart-1: #f05a28;
+  --chart-2: #10b981;
+  --chart-3: #6366f1;
+  --chart-4: #f59e0b;
+  --chart-5: #0ea5e9;
+  --chart-6: #ec4899;
+
+  /* Typography Scale */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 22px;
+  --text-2xl: 26px;
+
+  /* Bento Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Soft Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.02);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.18);
+  --shadow-accent: 0 3px 10px rgba(240, 90, 40, 0.26);
+
+  /* Layout Metrics */
+  --side-width: 248px;
+  --page-pad: clamp(18px, 2.4vw, 32px);
+  --page-max: 1400px;
+  --bento-gap: 16px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 130ms;
+  --dur-base: 200ms;
+
+  /* Legacy compatibility aliases */
+  --canvas: var(--bg-canvas);
+  --panel: var(--bg-surface);
+  --raised: var(--bg-subtle);
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --ink: var(--text-primary);
+  --muted: var(--text-muted);
+  --secondary-text: var(--text-secondary);
+  --line: var(--border-subtle);
+  --tool-edge: var(--border-subtle);
+  --tool-soft: var(--bg-subtle);
+  --tool-tint: var(--bg-hover);
+  --ops-bg: var(--bg-canvas);
+  --ops-card: var(--bg-surface);
+  --ops-border: var(--border-subtle);
+  --tone-active: var(--bg-active);
+  --red: var(--danger);
+  --yellow: var(--warning-bg);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Soft Slate-Graphite Surfaces */
+  --bg-canvas: #0c0e13;
+  --bg-surface: #14171f;
+  --bg-subtle: #1b1f2a;
+  --bg-hover: #232836;
+  --bg-active: #2b3142;
+  --bg-elevated: #1a1e29;
+
+  /* High-Contrast Bento Card in Dark */
+  --contrast-bg: #1b202c;
+  --contrast-surface: #262d3d;
+  --contrast-border: rgba(255, 255, 255, 0.1);
+  --contrast-text: #f8fafc;
+  --contrast-muted: #94a3b8;
+  --contrast-accent: #4ade80;
+
+  /* Text Hierarchy */
+  --text-primary: #f3f4f6;
+  --text-secondary: #b4bcc8;
+  --text-muted: #8b95a5;
+  --text-faint: #647084;
+  --text-inverse: #ffffff;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  /* Brand Accent in Dark */
+  --accent: #fb6f40;
+  --accent-hover: #ff855c;
+  --accent-soft: rgba(251, 111, 64, 0.15);
+  --accent-border: rgba(251, 111, 64, 0.34);
+  --accent-gradient: linear-gradient(135deg, #ff7a4d 0%, #f05a28 100%);
+
+  /* Semantic Status in Dark */
+  --success: #34d399;
+  --success-text: #6ee7b7;
+  --success-bg: rgba(16, 185, 129, 0.13);
+  --success-border: rgba(52, 211, 153, 0.28);
+
+  --warning: #fbbf24;
+  --warning-text: #fcd34d;
+  --warning-bg: rgba(245, 158, 11, 0.13);
+  --warning-border: rgba(251, 191, 36, 0.28);
+
+  --danger: #fb7185;
+  --danger-text: #fda4af;
+  --danger-bg: rgba(244, 63, 94, 0.14);
+  --danger-border: rgba(251, 113, 133, 0.3);
+
+  --info: #60a5fa;
+  --info-text: #93c5fd;
+  --info-bg: rgba(59, 130, 246, 0.14);
+  --info-border: rgba(96, 165, 250, 0.3);
+
+  /* Chart Palette in Dark */
+  --chart-1: #fb6f40;
+  --chart-2: #34d399;
+  --chart-3: #818cf8;
+  --chart-4: #fbbf24;
+  --chart-5: #38bdf8;
+  --chart-6: #f472b6;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --shadow-accent: 0 3px 12px rgba(251, 111, 64, 0.28);
+}
